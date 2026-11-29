@@ -1,11 +1,19 @@
 ---
 interface Props {
   current?: string;
+  lang?: string;
 }
 
-const { current } = Astro.props;
+const { current, lang = 'sv' } = Astro.props;
+const en = lang === 'en';
 
-const calculators = [
+// Pages anglaises : seulement les pages qui existent en anglais.
+const calculatorsEn = [
+  { title: 'Salary Calculator', description: 'Work out your take-home pay in Sweden after municipal and state income tax', href: '/en/' },
+  { title: 'Swedish Tax Glossary', description: 'A-skatt, bruttolön, nettolön, jobbskatteavdrag and other payroll terms explained in English', href: '/en/glossary/' },
+];
+
+const calculatorsSv = [
   { title: 'Lönekalkylator', description: 'Beräkna din lön efter skatt med kommun- och statlig skatt', href: '/' },
   { title: 'Statlig skatt-kalkylator', description: 'Se om du betalar statlig inkomstskatt (20% över skiktgränsen)', href: '/statlig-skatt-kalkylator/' },
   { title: 'Pensionskalkylator', description: 'Beräkna din allmänna pensionsavgift och hur den påverkar nettolönen', href: '/pensionskalkylator/' },
@@ -13,12 +21,12 @@ const calculators = [
   { title: 'Timlönkalkylator', description: 'Omvandla timlön till månadslön och beräkna nettolön', href: '/timlon-kalkylator/' },
 ];
 
-const related = calculators.filter(c => c.href !== current).slice(0, 4);
+const related = (en ? calculatorsEn : calculatorsSv).filter(c => c.href.replace(/\/$/, '') !== (current ?? '').replace(/\/$/, '')).slice(0, 4);
 ---
 
 <section data-chrome class="mt-12" aria-labelledby="related-heading">
   <h2 id="related-heading" class="text-xl font-bold text-gray-900 dark:text-white mb-4">
-    Relaterade kalkylatorer
+    {en ? 'More in English' : 'Relaterade kalkylatorer'}
   </h2>
   <div class="grid gap-4 sm:grid-cols-2">
     {related.map((calc) => (

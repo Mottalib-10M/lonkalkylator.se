@@ -34,7 +34,6 @@ export const headerCalcLinks: Record<string, NavGroup> = {
     label: 'Calculators',
     children: [
       { href: '/en/', label: 'Salary Calculator' },
-      { href: '/en/', label: 'All Calculators' },
     ],
   },
 };
