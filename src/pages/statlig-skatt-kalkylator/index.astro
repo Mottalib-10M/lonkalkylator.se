@@ -40,7 +40,9 @@ import SkattKontext from '../../components/SkattKontext.astro';
   intro="Se om du betalar statlig inkomstskatt (20%) och hur den påverkar din nettolön. Skiktgränsen 2026 är 643 000 kr."
   faqs={faqs}
 >
-  <LonKalkylator client:idle />
+  <div data-sim slot="bandeau">
+    <LonKalkylator client:idle />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Så fungerar statlig inkomstskatt</h2>

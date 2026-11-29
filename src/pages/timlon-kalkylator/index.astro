@@ -39,7 +39,9 @@ import SkattKontext from '../../components/SkattKontext.astro';
   intro="Omvandla din timlön till månadslön med vår timlönkalkylator och se vad du får ut efter skatt."
   faqs={faqs}
 >
-  <TimlonKalkylator client:idle />
+  <div data-sim slot="bandeau">
+    <TimlonKalkylator client:idle />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Timlönkalkylator: omvandlingstabell från timlön till månadslön</h2>

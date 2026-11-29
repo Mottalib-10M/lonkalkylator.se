@@ -41,7 +41,9 @@ import OfficiellaKallor from '../../components/OfficiellaKallor.astro';
   faqs={faqs}
   lang="en"
 >
-  <LonKalkylator client:idle />
+  <div data-sim slot="bandeau">
+    <LonKalkylator client:idle lang="en" />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Swedish net salary in 2027: what is settled and what is still to come</h2>

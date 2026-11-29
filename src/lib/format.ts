@@ -31,7 +31,8 @@ export function formatCurrency(value: number, detailed = false): string {
   return detailed ? sekDetailFormatter.format(value) : sekFormatter.format(value);
 }
 
-export function formatPercent(value: number): string {
+export function formatPercent(value: number, lang?: string): string {
+  if (lang === 'en') return new Intl.NumberFormat('en-GB', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value / 100);
   return percentFormatter.format(value / 100);
 }
 
@@ -39,7 +40,8 @@ export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }
 
-export function formatKr(value: number): string {
+export function formatKr(value: number, lang?: string): string {
+  if (lang === 'en') return `${value < 0 ? '−' : ''}SEK ${Math.abs(Math.round(value)).toLocaleString('en-GB')}`;
   return `${numberFormatter.format(value)} kr`;
 }
 
@@ -50,8 +52,8 @@ export function parseNumber(input: string): number {
 }
 
 /** Nombre décimal dans la langue du site : `toFixed` affiche un point, pas une virgule. */
-export function formatDec(value: number, digits = 1): string {
-  return new Intl.NumberFormat('sv-SE', {
+export function formatDec(value: number, digits = 1, lang?: string): string {
+  return new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'sv-SE', {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(value);

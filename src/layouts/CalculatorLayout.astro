@@ -34,7 +34,7 @@ const svPath = lang === 'sv' ? canonical : altPath ? `${SITE_URL}${altPath}` : n
 const enPath = lang === 'en' ? canonical : altPath ? `${SITE_URL}${altPath}` : null;
 
 const breadcrumbItems = [
-  { name: 'Hem', url: SITE_URL },
+  lang === 'en' ? { name: 'Home', url: `${SITE_URL}/en/` } : { name: 'Hem', url: SITE_URL },
   { name: title, url: canonical },
 ];
 
@@ -99,13 +99,15 @@ if (slug === '/') {
 
   <main id="main-content" class="mx-auto max-w-7xl px-4 pt-6 pb-8 sm:px-6 sm:pb-12">
     <div class="mb-8">
-      {slug !== '/' && <Breadcrumbs items={breadcrumbItems} />}
+      {slug !== '/' && slug !== '/en' && <Breadcrumbs items={breadcrumbItems} />}
       <h1 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl dark:text-white">
         {h1}
       </h1>
       <p class="mt-3 text-lg text-gray-500 dark:text-gray-400">
         {intro}
       </p>
+      {/* Bandeau unique (MASTERFACTORY 2026-11-28) : le simulateur de la page entre dans le même conteneur peint que le titre. */}
+      <slot name="bandeau" />
     </div>
 
     <slot />
@@ -132,7 +134,7 @@ if (slug === '/') {
     {faqs.length > 0 && (
       <section data-chrome class="mt-12" aria-labelledby="faq-heading">
         <h2 id="faq-heading" class="text-2xl font-bold text-gray-900 dark:text-white">
-          Vanliga frågor
+          {lang === 'en' ? 'Frequently asked questions' : 'Vanliga frågor'}
         </h2>
         <div class="mt-6">
           <FAQAccordion faqs={faqs} />

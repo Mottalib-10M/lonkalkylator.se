@@ -40,7 +40,7 @@ const visadeKommuner = KOMMUNER.slice(kommunOffset * 3, kommunOffset * 3 + 10).s
   intro={`Med en bruttolön på ${formattedAmount} kr per månad blir din lön efter skatt ungefär ${formatKr(result.netMonthly)} per månad med genomsnittlig kommunalskatt. Se den fullständiga skatteberäkningen nedan.`}
   faqs={faqs}
 >
-  <div data-chrome>
+  <div data-sim slot="bandeau">
     <LonKalkylator client:idle initialGross={amount} />
   </div>
 

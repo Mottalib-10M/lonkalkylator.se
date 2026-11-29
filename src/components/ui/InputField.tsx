@@ -14,10 +14,12 @@ interface Props {
   visaNoll?: boolean;
   /** Décimales affichées (kyrkoavgift 1,2 %) ; 0 par défaut. */
   decimaler?: number;
+  lang?: string;
 }
 
-export default function InputField({ label, value, onChange, prefix = 'kr', suffix, min = 0, max, help, visaNoll = false, decimaler = 0 }: Props) {
+export default function InputField({ label, value, onChange, prefix = 'kr', suffix, min = 0, max, help, visaNoll = false, decimaler = 0, lang }: Props) {
   const id = useId();
+  const loc = lang === 'en' ? 'en-GB' : 'sv-SE';
   // Texte brut pendant la saisie. Sans lui, un champ vide vaut zéro, React le
   // réécrit, et le champ ne peut plus être effacé.
   const [texte, setTexte] = useState<string | null>(null);
@@ -25,7 +27,7 @@ export default function InputField({ label, value, onChange, prefix = 'kr', suff
   const affiche = texte !== null
     ? texte
     : Number.isFinite(value) && (value !== 0 || visaNoll)
-      ? value.toLocaleString('sv-SE', { maximumFractionDigits: decimaler })
+      ? value.toLocaleString(loc, { maximumFractionDigits: decimaler })
       : '';
 
   return (
@@ -47,10 +49,11 @@ export default function InputField({ label, value, onChange, prefix = 'kr', suff
           onChange={(e) => {
             const brut = e.target.value.replace(/[^\d.,\s\u00a0\u202f]/g, '');
             setTexte(brut);
-            const n = parseFloat(brut.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
+            // en : la virgule groupe les milliers ; sv : elle porte les décimales
+            const n = parseFloat(lang === 'en' ? brut.replace(/[\s\u00a0\u202f,]/g, '') : brut.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
             onChange(Number.isFinite(n) && n >= 0 ? (max !== undefined ? Math.min(n, max) : n) : 0);
           }}
-          onFocus={() => setTexte(value ? value.toLocaleString('sv-SE', { maximumFractionDigits: decimaler, useGrouping: false }) : '')}
+          onFocus={() => setTexte(value ? value.toLocaleString(loc, { maximumFractionDigits: decimaler, useGrouping: false }) : '')}
           onBlur={() => setTexte(null)}
           className={`w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 text-lg font-medium tabular-nums text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors ${prefix ? 'pl-10' : 'pl-4'} ${suffix ? 'pr-16' : 'pr-4'}`}
           aria-describedby={help ? `${id}-help` : undefined}

@@ -7,75 +7,89 @@ interface Props {
   result: TaxResult;
   /** false quand la page a un autre chiffre clé (netto till brutto) : c'est lui qui porte data-resultat. */
   principal?: boolean;
+  lang?: string;
 }
 
-export default function ResultPanel({ result, principal = true }: Props) {
+// Libellés de la page anglaise (/en/) : le simulateur parle la langue de la page.
+const EN: Record<string, string> = {
+  'Din nettolön': 'Your net salary', 'per månad': 'per month', '/år': '/year', '/vecka': '/week', '/mån': '/month',
+  'Bruttolön': 'Gross salary', 'Grundavdrag': 'Basic allowance', 'Avdrag': 'Deduction', 'Beskattningsbar inkomst': 'Taxable income',
+  'Kommunalskatt': 'Municipal tax', 'Statlig inkomstskatt (20%)': 'State income tax (20%)', 'Allmän pensionsavgift (7%)': 'General pension contribution (7%)',
+  'Begravningsavgift': 'Burial fee', 'Public service-avgift': 'Public service fee', 'Kyrkoavgift': 'Church fee',
+  'Skattereduktion pensionsavgift': 'Tax reduction for pension contribution', 'Reduktion': 'Reduction', 'Jobbskatteavdrag': 'Earned income tax credit',
+  'Skattereduktion förvärvsinkomst': 'Tax reduction on earned income', 'Total skatt': 'Total tax', 'Nettolön per år': 'Net salary per year',
+  'Effektiv skattesats': 'Effective tax rate', 'Marginalskatt': 'Marginal tax rate',
+};
+
+export default function ResultPanel({ result, principal = true, lang }: Props) {
+  const t = (sv: string) => (lang === 'en' ? EN[sv] ?? sv : sv);
+  const kr = (v: number) => formatKr(v, lang);
   const cadre = "rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface overflow-hidden";
   const contenu = (
     <>
       {/* Nettolön - huvudresultat */}
       <div className="bg-brand-500 px-6 py-8 text-center">
-        <p className="text-sm font-medium text-brand-100 uppercase tracking-wider">Din nettolön</p>
+        <p className="text-sm font-medium text-brand-100 uppercase tracking-wider">{t('Din nettolön')}</p>
         <p className="mt-2 text-4xl sm:text-5xl font-bold text-white tabular-nums result-value">
-          {formatKr(result.netMonthly)}
+          {kr(result.netMonthly)}
         </p>
         <p className="mt-1 text-brand-200 text-sm">
-          per månad &middot; {formatKr(result.netAnnual)}/år &middot; {formatKr(result.netWeekly)}/vecka
+          {t('per månad')} &middot; {kr(result.netAnnual)}{t('/år')} &middot; {kr(result.netWeekly)}{t('/vecka')}
         </p>
       </div>
 
       {/* Uppdelning */}
       <div className="px-6 py-5 space-y-3">
-        <Row label="Bruttolön" value={result.grossAnnual} bold />
+        <RowBase kr={kr} label={t('Bruttolön')} value={result.grossAnnual} bold />
         <Divider />
-        <Row label="Grundavdrag" value={result.grundavdrag} note="Avdrag" positive />
-        <Row label="Beskattningsbar inkomst" value={result.taxableIncome} />
+        <RowBase kr={kr} label={t('Grundavdrag')} value={result.grundavdrag} note={t('Avdrag')} positive />
+        <RowBase kr={kr} label={t('Beskattningsbar inkomst')} value={result.taxableIncome} />
         <Divider />
-        <Row label={`Kommunalskatt (${formatDec(result.kommunalskattRateUsed, 2)}%)`} value={-result.kommunalskatt} negative />
+        <RowBase kr={kr} label={`${t('Kommunalskatt')} (${formatDec(result.kommunalskattRateUsed, 2, lang)}%)`} value={-result.kommunalskatt} negative />
         {result.statligSkatt > 0 && (
-          <Row label="Statlig inkomstskatt (20%)" value={-result.statligSkatt} negative />
+          <RowBase kr={kr} label={t('Statlig inkomstskatt (20%)')} value={-result.statligSkatt} negative />
         )}
-        <Row label="Allmän pensionsavgift (7%)" value={-result.pensionsavgift} negative />
-        <Row label="Begravningsavgift" value={-result.begravningsavgift} negative />
-        <Row label="Public service-avgift" value={-result.publicServiceAvgift} negative />
+        <RowBase kr={kr} label={t('Allmän pensionsavgift (7%)')} value={-result.pensionsavgift} negative />
+        <RowBase kr={kr} label={t('Begravningsavgift')} value={-result.begravningsavgift} negative />
+        <RowBase kr={kr} label={t('Public service-avgift')} value={-result.publicServiceAvgift} negative />
         {result.kyrkoavgift > 0 && (
-          <Row label="Kyrkoavgift" value={-result.kyrkoavgift} negative />
+          <RowBase kr={kr} label={t('Kyrkoavgift')} value={-result.kyrkoavgift} negative />
         )}
         <Divider />
-        <Row label="Skattereduktion pensionsavgift" value={result.pensionsavgiftReduktion} positive note="Reduktion" />
-        <Row label="Jobbskatteavdrag" value={result.jobbskatteavdrag} positive note="Reduktion" />
+        <RowBase kr={kr} label={t('Skattereduktion pensionsavgift')} value={result.pensionsavgiftReduktion} positive note={t('Reduktion')} />
+        <RowBase kr={kr} label={t('Jobbskatteavdrag')} value={result.jobbskatteavdrag} positive note={t('Reduktion')} />
         {result.forvarvsreduktion > 0 && (
-          <Row label="Skattereduktion förvärvsinkomst" value={result.forvarvsreduktion} positive note="Reduktion" />
+          <RowBase kr={kr} label={t('Skattereduktion förvärvsinkomst')} value={result.forvarvsreduktion} positive note={t('Reduktion')} />
         )}
         <Divider />
-        <Row label="Total skatt" value={-result.totalSkatt} negative bold />
-        <Row label="Nettolön per år" value={result.netAnnual} bold accent />
+        <RowBase kr={kr} label={t('Total skatt')} value={-result.totalSkatt} negative bold />
+        <RowBase kr={kr} label={t('Nettolön per år')} value={result.netAnnual} bold accent />
         <Divider />
         <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
-          <span>Effektiv skattesats</span>
-          <span className="tabular-nums font-medium">{formatPercent(result.effectiveTaxRate)}</span>
+          <span>{t('Effektiv skattesats')}</span>
+          <span className="tabular-nums font-medium">{formatPercent(result.effectiveTaxRate, lang)}</span>
         </div>
         <div className="flex justify-between text-sm text-gray-500 dark:text-gray-400">
-          <span>Marginalskatt</span>
-          <span className="tabular-nums font-medium">{formatPercent(result.marginalTaxRate)}</span>
+          <span>{t('Marginalskatt')}</span>
+          <span className="tabular-nums font-medium">{formatPercent(result.marginalTaxRate, lang)}</span>
         </div>
       </div>
     </>
   );
   return principal
-    ? <ResultatCollant label="Din nettolön" value={`${formatKr(result.netMonthly)}/mån`} className={cadre}>{contenu}</ResultatCollant>
+    ? <ResultatCollant label={t('Din nettolön')} value={`${kr(result.netMonthly)}${t('/mån')}`} className={cadre}>{contenu}</ResultatCollant>
     : <div className={cadre}>{contenu}</div>;
 }
 
-function Row({ label, value, bold, negative, positive, accent, note }: {
-  label: string; value: number; bold?: boolean; negative?: boolean; positive?: boolean; accent?: boolean; note?: string;
-}) {
+type RowProps = { label: string; value: number; bold?: boolean; negative?: boolean; positive?: boolean; accent?: boolean; note?: string };
+
+function RowBase({ label, value, bold, negative, positive, accent, note, kr }: RowProps & { kr: (v: number) => string }) {
   return (
     <div className={`flex justify-between items-center ${bold ? 'font-semibold' : ''} ${accent ? 'text-brand-600 dark:text-brand-400' : 'text-gray-700 dark:text-gray-300'}`}>
       <span className="text-sm">{label}</span>
       <div className="text-right">
         <span className={`tabular-nums ${negative ? 'text-red-600 dark:text-red-400' : ''} ${positive ? 'text-green-600 dark:text-green-400' : ''}`}>
-          {formatKr(value)}
+          {kr(value)}
         </span>
         {note && <span className="block text-xs text-green-600 dark:text-green-400">{note}</span>}
       </div>

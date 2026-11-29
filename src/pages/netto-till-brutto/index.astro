@@ -43,7 +43,9 @@ import SkattKontext from '../../components/SkattKontext.astro';
   intro="Netto till brutto-kalkylator: ange din önskade nettolön och se vilken bruttolön du behöver. Tar hänsyn till kommunalskatt, statlig skatt och jobbskatteavdrag."
   faqs={faqs}
 >
-  <NettoTillBruttoKalkylator client:idle />
+  <div data-sim slot="bandeau">
+    <NettoTillBruttoKalkylator client:idle />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Netto till brutto: exempeltabell</h2>

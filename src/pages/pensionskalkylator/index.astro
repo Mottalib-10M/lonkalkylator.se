@@ -36,7 +36,9 @@ import SkattKontext from '../../components/SkattKontext.astro';
   intro="Pensionskalkylator för 2026: beräkna din allmänna pensionsavgift och se hur den påverkar din nettolön."
   faqs={faqs}
 >
-  <PensionsKalkylator client:idle />
+  <div data-sim slot="bandeau">
+    <PensionsKalkylator client:idle />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Pensionskalkylator: så är pensionssystemet i Sverige uppbyggt</h2>

@@ -56,7 +56,9 @@ const faqs = [
   intro="Lönekalkylatorn 2027 räknar din nettolön med de belopp som regeringen redan har fastställt för 2027 och jämför med 2026."
   faqs={faqs}
 >
-  <LonKalkylator client:idle year={2027} initialGross={45000} />
+  <div data-sim slot="bandeau">
+    <LonKalkylator client:idle year={2027} initialGross={45000} />
+  </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
     <h2>Lönekalkylator 2027 : belopp 2026 och 2027</h2>

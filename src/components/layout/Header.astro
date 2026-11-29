@@ -36,7 +36,7 @@ const menuBtnAriaLabel = lang === 'en' ? 'Open menu' : 'Öppna meny';
             {item.label}
             <svg class="inline-block ml-1 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M19 9l-7 7-7-7"/></svg>
           </button>
-          <div class={`absolute ${i >= navItems.length - 2 ? 'right-0' : 'left-0'} top-full pt-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-150`}>
+          <div class={`absolute ${i >= navItems.length - 2 ? 'right-0' : 'left-0'} top-full pt-1 hidden group-hover:block group-focus-within:block`}>
             <div class="w-64 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface shadow-lg py-2">
               {item.children.map((child) => (
                 <a href={child.href} class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-brand-50 dark:hover:bg-brand-900/20 hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
@@ -91,4 +91,24 @@ const menuBtnAriaLabel = lang === 'en' ? 'Open menu' : 'Öppna meny';
     btn.setAttribute('aria-expanded', String(!expanded));
     menu?.classList.toggle('hidden');
   });
+
+  // Tableau plus large que l'écran (mobile) : indice « svep » posé juste avant son conteneur à défilement.
+  function indice() {
+    document.querySelectorAll('main table').forEach((t) => {
+      const b = t.parentElement;
+      if (!b || b.closest('astro-island') || !/(auto|scroll)/.test(getComputedStyle(b).overflowX)) return;
+      const deborde = b.scrollWidth - b.clientWidth > 4;
+      let p = b.previousElementSibling as HTMLElement | null;
+      if (deborde && !p?.hasAttribute('data-indice-defilement')) {
+        p = document.createElement('p');
+        p.setAttribute('data-indice-defilement', '');
+        p.className = 'indice-defilement not-prose';
+        p.textContent = document.documentElement.lang === 'en' ? 'Swipe sideways to see the whole table →' : 'Svep åt sidan för att se hela tabellen →';
+        b.before(p);
+      }
+      if (p?.hasAttribute('data-indice-defilement')) p.hidden = !deborde;
+    });
+  }
+  addEventListener('load', indice);
+  addEventListener('resize', indice);
 </script>

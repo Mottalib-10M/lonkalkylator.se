@@ -10,9 +10,10 @@ interface Segment {
 interface Props {
   segments: Segment[];
   total: number;
+  lang?: string;
 }
 
-export default function BreakdownBar({ segments, total }: Props) {
+export default function BreakdownBar({ segments, total, lang }: Props) {
   if (total <= 0) return null;
 
   return (
@@ -26,12 +27,12 @@ export default function BreakdownBar({ segments, total }: Props) {
               key={i}
               className="bar-segment relative group h-full"
               style={{ width: `${pct}%`, backgroundColor: seg.color }}
-              title={`${seg.label}: ${formatPercent(pct)}`}
+              title={`${seg.label}: ${formatPercent(pct, lang)}`}
               role="img"
-              aria-label={`${seg.label}: ${formatPercent(pct)}`}
+              aria-label={`${seg.label}: ${formatPercent(pct, lang)}`}
             >
               <div className="absolute inset-0 flex items-center justify-center text-xs font-medium text-white opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                {pct > 8 ? `${formatDec(pct, 1)}%` : ''}
+                {pct > 8 ? `${formatDec(pct, 1, lang)}%` : ''}
               </div>
             </div>
           );

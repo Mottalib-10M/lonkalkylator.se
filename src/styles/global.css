@@ -135,12 +135,12 @@ body header.sticky nav [class*="absolute"], #mobile-menu { background:#fff !impo
 body header.sticky nav [class*="absolute"], #mobile-menu a, body header.sticky nav [class*="absolute"], #mobile-menu button, body header.sticky nav [class*="absolute"], #mobile-menu span { color:#0F172A !important; }
 /* Bandeau heros pleine largeur */
 main > div.mb-8:first-child { background:#005293 !important; box-shadow:0 0 0 100vmax #005293; clip-path:inset(-3rem -100vmax 0 -100vmax); margin-bottom:0 !important; padding-top:.25rem !important; padding-bottom:1.5rem !important; border:0 !important; }
-main > div.mb-8:first-child h1, main > div.mb-8:first-child h1 *, main > div.mb-8:first-child > p, main > div.mb-8:first-child > div > p, main > div.mb-8:first-child p, main > div.mb-8:first-child li, main > div.mb-8:first-child label, main > div.mb-8:first-child span:not([class*="bg-"]) { color:#fff !important; }
+main > div.mb-8:first-child :is(h1, h1 *, p, li, label, nav, nav *, span:not([class*="bg-"])):not([data-sim] *) { color:#fff !important; }
 main > div.mb-8:first-child h1 { letter-spacing:-0.02em; }
-main > div.mb-8:first-child a { color:#fff !important; text-decoration:underline; text-decoration-color:#FECC02; text-decoration-thickness:2px; }
-main > [data-chrome] { background:#005293 !important; box-shadow:0 0 0 100vmax #005293; clip-path:inset(0 -100vmax); padding-bottom:2.25rem !important; margin-bottom:2.25rem !important; border:0 !important; }
-main > [data-chrome] .grid > div { background:#fff !important; border:0 !important; border-top:6px solid #FECC02 !important; border-radius:14px !important; box-shadow:0 10px 30px rgba(0,0,0,.18) !important; }
-main > [data-chrome] .grid > div, main > [data-chrome] .grid > div p, main > [data-chrome] .grid > div label, main > [data-chrome] .grid > div span, main > [data-chrome] .grid > div h2, main > [data-chrome] .grid > div h3, main > [data-chrome] .grid > div li, main > [data-chrome] .grid > div dt, main > [data-chrome] .grid > div dd, main > [data-chrome] .grid > div td, main > [data-chrome] .grid > div th { color:#0F172A; }
+main > div.mb-8:first-child a:not([data-sim] *) { color:#fff !important; text-decoration:underline; text-decoration-color:#FECC02; text-decoration-thickness:2px; }
+main > div.mb-8:first-child > [data-sim] { margin-top:1.5rem; }
+main [data-sim] .grid > div { background:#fff !important; border:0 !important; border-top:6px solid #FECC02 !important; border-radius:14px !important; box-shadow:0 10px 30px rgba(0,0,0,.18) !important; }
+main [data-sim] .grid > div, main [data-sim] .grid > div p, main [data-sim] .grid > div label, main [data-sim] .grid > div span, main [data-sim] .grid > div h2, main [data-sim] .grid > div h3, main [data-sim] .grid > div li, main [data-sim] .grid > div dt, main [data-sim] .grid > div dd, main [data-sim] .grid > div td, main [data-sim] .grid > div th { color:#0F172A; }
 /* Chiffres-resultats grands, dans l'accent, sur fond teinte */
 main [aria-live] :is([class*="text-2xl"],[class*="text-3xl"],[class*="text-4xl"]), main [data-resultat] :is([class*="text-2xl"],[class*="text-3xl"]), main .prose strong.big { font-size:2.1rem !important; line-height:1.15 !important; color:#005293 !important; background:#EDF3F7; border-radius:8px; padding:.05em .3em; }
 /* Sections alternees blanc / teinte */
@@ -161,23 +161,22 @@ footer a { color:#fff !important; text-decoration:underline; text-decoration-col
 footer [class*="bg-"] { background:transparent !important; }
 /* --- corrections hors trame (maquette verifiee) --- */
 #mobile-menu-btn, #mobile-menu-btn svg { color:#fff !important; }
-main > section[data-chrome]:not(:has(astro-island)) { background:transparent !important; box-shadow:none !important; clip-path:none !important; }
-main > [data-chrome] .grid > div { padding:1.25rem 1.25rem 1.5rem !important; }
+main [data-sim] .grid > div { padding:1.25rem 1.25rem 1.5rem !important; }
 /* reprise du 2026-11-25 */
 /* reprise : bloc résultat bleu dans la carte, encadré auteur */
-main > [data-chrome] .grid [class*="bg-brand-5"], main > [data-chrome] .grid [class*="bg-brand-5"] *, main > [data-chrome] .grid [class*="bg-brand-6"], main > [data-chrome] .grid [class*="bg-brand-6"] * { color: #FFFFFF !important; }
+main [data-sim] .grid [class*="bg-brand-5"], main [data-sim] .grid [class*="bg-brand-5"] *, main [data-sim] .grid [class*="bg-brand-6"], main [data-sim] .grid [class*="bg-brand-6"] * { color: #FFFFFF !important; }
 main > div.mt-8.flex { background: #FFFFFF !important; position: relative; z-index: 1; }
 main > div.mt-8.flex a { color: #005293 !important; text-decoration: underline; text-decoration-color: #FECC02; }
-main > [data-chrome] .grid [class*="bg-brand-5"] [class*="text-"] { background: transparent !important; }
+main [data-sim] .grid [class*="bg-brand-5"] [class*="text-"] { background: transparent !important; }
 /* Mode sombre du site : la carte du simulateur reste claire, le reste de la page garde son fond sombre */
 @media (prefers-color-scheme: dark) {
-  main > [data-chrome] .grid > div [class*="dark:bg-"], main > [data-chrome] .grid > div :is(input,select,textarea) { background:#fff !important; border-color:#CBD5E1 !important; }
-  main > [data-chrome] .grid > div :is(input,select,textarea,span,p,dt,dd,td,th,strong) { color:#0F172A !important; }
-  main > [data-chrome] .grid > div [class*="text-green"] { color:#15803d !important; }
-  main > [data-chrome] .grid > div [class*="text-red"] { color:#b91c1c !important; }
+  main [data-sim] .grid > div [class*="dark:bg-"], main [data-sim] .grid > div :is(input,select,textarea) { background:#fff !important; border-color:#CBD5E1 !important; }
+  main [data-sim] .grid > div :is(input,select,textarea,span,p,dt,dd,td,th,strong) { color:#0F172A !important; }
+  main [data-sim] .grid > div [class*="text-green"] { color:#15803d !important; }
+  main [data-sim] .grid > div [class*="text-red"] { color:#b91c1c !important; }
   main > [data-chrome] ~ :is(div,section):nth-of-type(odd) { background:#0D2A45; box-shadow:0 0 0 100vmax #0D2A45; }
   main h2, main h3, main a[class*="text-brand"] { color:#9CC3E6 !important; }
-  main > [data-chrome] .grid > div :is(h2,h3,a) { color:#005293 !important; }
+  main [data-sim] .grid > div :is(h2,h3,a) { color:#005293 !important; }
   /* encart auteur (fond blanc) et liens du texte : contraste en mode sombre */
   main > div[data-chrome].mt-8 p:not(#z) { color:#0F172A !important; }
   main > div[data-chrome].mt-8 a:not(#z) { color:#005293 !important; }
@@ -185,4 +184,10 @@ main > [data-chrome] .grid [class*="bg-brand-5"] [class*="text-"] { background: 
 }
 /* pages de texte (à propos, guides) : un vrai blanc sous le bandeau */
 main > div.mb-8:first-child + .prose { margin-top:2rem; }
+/* Lot du 2026-11-29 : bouton du menu lisible au survol (blanc sur blanc avant), colonne du formulaire
+   collante à côté d'un long résultat (plus de grand vide sous la carte), indice de défilement des tableaux. */
+body header.sticky nav > div > div > button:hover, body header.sticky nav > div > div:hover > button, body header.sticky nav > div > a:hover { background:rgba(255,255,255,.16) !important; color:#fff !important; }
+@media (min-width:1024px) and (min-height:760px) { main [data-sim] .grid > div:first-child { align-self:start; position:sticky; top:5.5rem; } }
+#mobile-menu-btn:hover, #mobile-menu-btn[aria-expanded="true"] { background:rgba(255,255,255,.16) !important; }
+.indice-defilement { margin:.25rem 0; font-size:.8125rem; color:#475569; }
 /* === fin de la charte du pays === */

@@ -50,7 +50,7 @@ import SkattKontext from '../../components/SkattKontext.astro';
   intro={`Beräkna din lön efter skatt i ${kommun.name} med ${taux(kommun.rate)} % kommunalskatt (${kommun.lan}). Uppdaterad med Skatteverkets 2026-data.`}
   faqs={faqs}
 >
-  <div data-chrome>
+  <div data-sim slot="bandeau">
     <LonKalkylator client:idle initialGross={35000} />
   </div>
 
