@@ -22,15 +22,15 @@ const r45 = rader.find((r) => r.m === 45_000)!;
 const faqs = [
   {
     question: 'Vilka belopp för 2027 är redan fastställda?',
-    answer: `Regeringen har fastställt prisbasbeloppet för 2027 till 59 600 kr (24 september 2026) och inkomstbasbeloppet till 86 600 kr (12 november 2026). Grundavdraget och jobbskatteavdraget räknas i prisbasbelopp och följer därmed med automatiskt. Skiktgränsen för statlig skatt publicerar Skatteverket i december, liksom kommunernas skattesatser för 2027.`,
+    answer: `Regeringen har fastställt prisbasbeloppet för 2027 till 59 600 kr (24 september 2026) och inkomstbasbeloppet till 86 600 kr (12 november 2026). Grundavdraget och jobbskatteavdraget räknas i prisbasbelopp och följer därmed med automatiskt. Skiktgränsen för statlig skatt är fastställd till 660 300 kr (SFS 2026:1919, 25 november 2026). Kommunernas skattesatser för 2027 publicerar SCB i december.`,
   },
   {
     question: 'Ändras jobbskatteavdraget 2027?',
-    answer: 'För dig under 66 år föreslår budgetpropositionen för 2027 (6 november 2026) ingen ny förstärkning. Reglerna är desamma som 2026, men eftersom de uttrycks i prisbasbelopp blir avdraget i kronor något större när prisbasbeloppet höjs från 59 200 till 59 600 kr. Förslaget om höjd åldersgräns för jobbskatteavdraget för seniorer gäller bara äldre.',
+    answer: 'För dig som inte fyllt 66 år vid årets ingång föreslår budgetpropositionen för 2027 (6 november 2026) ingen ny förstärkning. Reglerna är desamma som 2026, men eftersom de uttrycks i prisbasbelopp blir avdraget i kronor något större när prisbasbeloppet höjs från 59 200 till 59 600 kr. Förslaget om höjd åldersgräns för jobbskatteavdraget för seniorer gäller bara äldre.',
   },
   {
-    question: 'Hur har skiktgränsen 2027 uppskattats?',
-    answer: `Lagen räknar upp skiktgränsen med förändringen av konsumentprisindex mellan juni 2025 och juni 2026 plus två procentenheter. Med 643 000 kr som utgångspunkt ger det ${kr(b27.skiktgrans)}. Det är en uppskattning tills Skatteverket publicerar beloppet för inkomstår 2027, vilket väntas i december 2026.`,
+    question: 'Hur stor är skiktgränsen 2027?',
+    answer: `Lagen räknar upp skiktgränsen med förändringen av konsumentprisindex mellan juni 2025 och juni 2026 plus två procentenheter. Regeringen har fastställt skiktgränsen för 2027 till ${kr(b27.skiktgrans)} (förordning SFS 2026:1919, publicerad 25 november 2026), mot 643 000 kr för 2026.`,
   },
   {
     question: 'Får jag mer i plånboken 2027?',
@@ -64,9 +64,9 @@ const faqs = [
     <h2>Lönekalkylator 2027 : belopp 2026 och 2027</h2>
     <p>
       Lönekalkylatorn 2027 använder prisbasbeloppet och inkomstbasbeloppet för 2027, som regeringen har fastställt.
-      Grundavdraget, jobbskatteavdraget och pensionsavgiftens tak räknas fram ur dem. Två belopp saknas ännu :
-      skiktgränsen för statlig skatt och kommunernas skattesatser för 2027. Skiktgränsen är därför en uppskattning,
-      markerad i tabellen, och kommunalskatten är 2026 års sats.
+      Grundavdraget, jobbskatteavdraget och pensionsavgiftens tak räknas fram ur dem. Skiktgränsen för statlig skatt
+      är fastställd (SFS 2026:1919). Kommunernas skattesatser för 2027 saknas ännu, så kommunalskatten är 2026 års sats.
+      Brytpunkten 2027 är räknad ur skiktgränsen och lägsta grundavdraget, tills Skatteverket publicerar beloppet.
     </p>
     <div class="overflow-x-auto">
       <table>
@@ -76,8 +76,8 @@ const faqs = [
           <tr><td>Inkomstbasbelopp</td><td>{kr(b26.ibb)}</td><td>{kr(b27.ibb)}</td></tr>
           <tr><td>Lägsta grundavdrag</td><td>{kr(calculateGrundavdrag(1_000_000))}</td><td>{kr(calculateGrundavdrag(1_000_000, 2027))}</td></tr>
           <tr><td>Högsta grundavdrag</td><td>{kr(calculateGrundavdrag(170_000))}</td><td>{kr(calculateGrundavdrag(170_000, 2027))}</td></tr>
-          <tr><td>Skiktgräns, statlig skatt</td><td>{kr(b26.skiktgrans)}</td><td>{kr(b27.skiktgrans)} (uppskattning)</td></tr>
-          <tr><td>Brytpunkt, under 66 år</td><td>{kr(brytpunkt(2026))}</td><td>{kr(brytpunkt(2027))} (uppskattning)</td></tr>
+          <tr><td>Skiktgräns, statlig skatt</td><td>{kr(b26.skiktgrans)}</td><td>{kr(b27.skiktgrans)}</td></tr>
+          <tr><td>Brytpunkt, född 1960 eller senare</td><td>{kr(brytpunkt(2026))}</td><td>{kr(brytpunkt(2027))} (beräknad)</td></tr>
           <tr><td>Tak för allmän pensionsavgift</td><td>{kr(b26.pensionsavgiftTak)}</td><td>{kr(b27.pensionsavgiftTak)}</td></tr>
           <tr><td>Statlig skattesats</td><td>20 %</td><td>20 %</td></tr>
           <tr><td>Genomsnittlig kommunalskatt</td><td>{DEFAULT_KOMMUNALSKATT.toLocaleString('sv-SE')} %</td><td>ej publicerad</td></tr>
@@ -87,9 +87,9 @@ const faqs = [
 
     <h2>Nettolön 2026 och 2027 vid samma bruttolön</h2>
     <p>
-      Beräknat med rikssnittets kommunalskatt ({DEFAULT_KOMMUNALSKATT.toLocaleString('sv-SE')} %), utan kyrkoavgift, för en person under 66 år.
+      Beräknat med rikssnittets kommunalskatt ({DEFAULT_KOMMUNALSKATT.toLocaleString('sv-SE')} %), utan kyrkoavgift, för en person född 1960 eller senare (utan förhöjt grundavdrag).
       Skillnaden kommer från grundavdraget och jobbskatteavdraget, som växer med prisbasbeloppet. Över brytpunkten
-      (cirka 55 000 kr i månaden) kommer den större delen från den högre skiktgränsen, som ännu är en uppskattning.
+      (cirka 55 000 kr i månaden) kommer den större delen från den högre skiktgränsen.
     </p>
     <div class="overflow-x-auto">
       <table>
@@ -104,9 +104,9 @@ const faqs = [
 
     <h2>Vad som återstår att publicera</h2>
     <ul>
-      <li><strong>Skiktgränsen 2027</strong> : uppskattad till {kr(b27.skiktgrans)} (643 000 kr uppräknat med konsumentprisindex juni 2025–juni 2026 plus två procentenheter). Skatteverket publicerar beloppet i december 2026 ; sidan uppdateras då.</li>
+      <li><strong>Brytpunkten 2027</strong> : här beräknad till {kr(brytpunkt(2027))} (skiktgränsen {kr(b27.skiktgrans)} plus lägsta grundavdraget). Skatteverket publicerar beloppet i « Belopp och procent, inkomstår 2027 » ; sidan uppdateras då.</li>
       <li><strong>Kommunalskatterna 2027</strong> : kommunerna beslutar under hösten och SCB publicerar satserna i december 2026. Tills dess används 2026 års satser.</li>
-      <li><strong>Budgetpropositionen för 2027</strong> lämnades den 6 november 2026 av övergångsregeringen. Den innehåller ingen ny förstärkning av jobbskatteavdraget för personer under 66 år ; riksdagen röstar om budgeten i december.</li>
+      <li><strong>Budgetpropositionen för 2027</strong> lämnades den 6 november 2026 av övergångsregeringen. Den innehåller ingen ny förstärkning av jobbskatteavdraget för personer som inte fyllt 66 år vid årets ingång ; riksdagen röstar om budgeten i december.</li>
     </ul>
 
     <h2>Källor</h2>
@@ -114,6 +114,8 @@ const faqs = [
       <li><a href="https://regeringen.se/pressmeddelanden/2026/09/prisbasbeloppfor-2027-faststallt/" rel="noopener">Regeringen, prisbasbelopp för 2027 fastställt</a> (24 september 2026)</li>
       <li><a href="https://www.regeringen.se/artiklar/2026/11/inkomstbasbelopp-och-inkomstindex-for-ar-2027-faststallt/" rel="noopener">Regeringen, inkomstbasbelopp och inkomstindex för år 2027 fastställt</a> (12 november 2026)</li>
       <li><a href="https://www.regeringen.se/contentassets/8fc046c8c0af47b487c3263425c3780a/forslag-till-statens-budget-for-2027-finansplan-kapitel-1-12-bilagor-1-5.pdf" rel="noopener">Prop. 2026/27:1, budgetpropositionen för 2027</a> (6 november 2026)</li>
+      <li><a href="https://svenskforfattningssamling.se/sites/default/files/sfs/2026-11/SFS2026-1919.pdf" rel="noopener">SFS 2026:1919, förordning om skiktgräns för statlig inkomstskatt för beskattningsåret 2027</a> (publicerad 25 november 2026)</li>
+      <li><a href="https://www.skatteverket.se/privat/skatter/arbeteochinkomst/skattetabeller.4.18e1b10334ebe8bc80005221.html" rel="noopener">Skatteverket, höjd åldersgräns för förhöjt grundavdrag från 2027</a></li>
       <li><a href="https://www.skatteverket.se/privat/skatter/beloppochprocent/2026" rel="noopener">Skatteverket, belopp och procent inkomstår 2026</a></li>
     </ul>
   </div>

@@ -38,8 +38,9 @@ const breadcrumbItems = [
   { name: title, url: canonical },
 ];
 
+// WebApplication seulement sur une page qui porte un simulateur (slot « bandeau ») : pas sur contact, mentions, etc.
 const schemas: object[] = [
-  webApplicationSchema(title, metaDescription, canonical),
+  ...(Astro.slots.has('bandeau') ? [webApplicationSchema(title, metaDescription, canonical)] : []),
   faqSchema(faqs),
   breadcrumbSchema(breadcrumbItems),
   organizationSchema(),

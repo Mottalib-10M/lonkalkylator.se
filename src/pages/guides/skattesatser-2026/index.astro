@@ -5,7 +5,7 @@ import { KOMMUNER, KOMMUNER_MED_SIDA } from '../../../data/tax-2026';
 import { calculateTakeHome } from '../../../lib/tax-engine-se';
 
 /** Le taux s'ecrit a la suedoise, virgule decimale, dans le texte ET dans le JSON-LD. */
-const taux = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const taux = (v: number) => v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 
 const sortedKommuner = [...KOMMUNER].sort((a, b) => a.rate - b.rate);
@@ -16,7 +16,7 @@ import MiniSimAutonome from '../../../components/calc/MiniSimAutonome';
 <GuideLayout
   title="Skattesatser 2026: kommun för kommun i hela Sverige"
   description="Komplett guide till Sveriges skattesatser 2026: kommunalskatt, statlig skatt, jobbskatteavdrag och grundavdrag. Beräkningsexempel och kommuners skattesats."
-  publishDate="2026-01-01"
+  publishDate="2026-06-27"
   breadcrumbs={[
     { label: 'Hem', href: '/' },
     { label: 'Guider', href: '/guides/' },

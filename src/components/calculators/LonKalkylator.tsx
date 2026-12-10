@@ -115,7 +115,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
         {year === 2027 && (
           <p className="mt-4 rounded-xl border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
             Jämfört med 2026 : <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{Math.abs(skillnad).toLocaleString('sv-SE')} kr</strong> i nettolön per månad
-            ({netto2026.toLocaleString('sv-SE')} kr 2026). Skiktgränsen 2027 är en uppskattning och kommunalskatten är 2026 års sats.
+            ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatten är 2026 års sats tills SCB publicerar 2027 års satser.
           </p>
         )}
       </div>

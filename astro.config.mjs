@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import trustKit from './src/integrations/trust-kit.mjs';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
@@ -53,7 +54,17 @@ export default defineConfig({
       // Pages anglaises : date et mentions en anglais (2026-10-12).
       i18n: [{ prefix: '/en/', lang: 'en', about: '/om-oss/', method: '/metod/' }] }), react(),
     // /embed/ : page d'iframe en noindex, hors sitemap
-    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/embed/') })],
+    sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/embed/'),
+      // lastmod = dateModified posé par trust-kit (date git de CETTE page), lu dans le HTML construit :
+      // trust-kit passe avant sitemap (ordre des intégrations). Pas de date trouvée → pas de lastmod (IV.8.2).
+      serialize(item) {
+        try {
+          const html = readFileSync(`dist${new URL(item.url).pathname}index.html`, 'utf8');
+          const m = html.match(/data-trust-kit>[^<]*"dateModified":"(\d{4}-\d\d-\d\d)"/);
+          if (m) item.lastmod = m[1];
+        } catch {}
+        return item;
+      } })],
   vite: {
     plugins: [tailwindcss()],
   },

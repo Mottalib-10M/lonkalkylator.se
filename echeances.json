@@ -1,0 +1,32 @@
+[
+  {
+    "page": "/lonekalkylator-2027/",
+    "chiffre": "Taux communaux 2027 (290 communes, moyenne nationale)",
+    "source": "SCB, Kommunalskatterna 2027, table Kommunalskatter2000",
+    "relireLe": "2026-12-14"
+  },
+  {
+    "page": "/lonekalkylator-2027/",
+    "chiffre": "Brytpunkt 2027 et Belopp och procent 2027",
+    "source": "Skatteverket, Belopp och procent inkomstår 2027",
+    "relireLe": "2026-12-17"
+  },
+  {
+    "page": "/lonekalkylator-2027/",
+    "chiffre": "Jobbskatteavdrag 2027 après le vote du budget (prop. 2026/27:1)",
+    "source": "Riksdagen, SFS modifiant IL 67 kap.",
+    "relireLe": "2026-12-21"
+  },
+  {
+    "page": "/",
+    "chiffre": "Bloc « Lön efter skatt 2027 » : kommunalskatter et vote du budget",
+    "source": "SCB ; Riksdagen",
+    "relireLe": "2026-12-14"
+  },
+  {
+    "page": "/en/",
+    "chiffre": "Bloc « Swedish net salary in 2027 » : mêmes points",
+    "source": "SCB ; Riksdagen",
+    "relireLe": "2026-12-14"
+  }
+]

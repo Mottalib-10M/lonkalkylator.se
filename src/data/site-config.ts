@@ -10,7 +10,8 @@ export const CURRENCY = 'SEK';
 export const CURRENCY_SYMBOL = 'kr';
 export const LOCALE = 'sv-SE';
 export const TAX_YEAR = 2026;
-export const LAST_UPDATED = '2026-07-01';
+// Date tirée de git par scripts/date-maj.mjs (prebuild), jamais saisie à la main (MASTERFACTORY IV.8.2).
+export { date as LAST_UPDATED } from './date-maj.json';
 export const OG_IMAGE = `${SITE_URL}/og-default.png`;
 export const OG_IMAGE_WIDTH = '1200';
 export const OG_IMAGE_HEIGHT = '630';

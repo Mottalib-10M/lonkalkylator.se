@@ -26,7 +26,7 @@ import {
 
 export type Beskattningsar = 2026 | 2027;
 
-/** Belopp som beror på beskattningsåret (2027 : se AR_2027, skiktgränsen är en uppskattning). */
+/** Belopp som beror på beskattningsåret (2027 : se AR_2027). */
 export function arsBelopp(ar: Beskattningsar = 2026) {
   const pbb = ar === 2027 ? AR_2027.PRISBASBELOPP : PRISBASBELOPP;
   const ibb = ar === 2027 ? AR_2027.INKOMSTBASBELOPP : INKOMSTBASBELOPP;

@@ -195,7 +195,7 @@ export default function trustKit(opts) {
                   foundingDate: opts.founded, publishingPrinciples: `${opts.siteUrl}${method}`,
                   knowsAbout: AUTHOR.knowsAbout, description: AUTHOR.jobTitle },
                 { '@type': 'WebPage', url: `${opts.siteUrl}${path}`, dateModified: date,
-                  publisher: { '@id': `${opts.siteUrl}/#org` } },
+                  author: { '@id': `${opts.siteUrl}/#org` }, publisher: { '@id': `${opts.siteUrl}/#org` } },
               ],
             };
             html = enrichJsonLd(html, ld['@graph'][0], AUTHOR);
