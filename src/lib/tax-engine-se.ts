@@ -36,6 +36,9 @@ export function arsBelopp(ar: Beskattningsar = 2026) {
     skiktgrans: ar === 2027 ? AR_2027.SKIKTGRANS_STATLIG : SKIKTGRANS_STATLIG,
     pensionsavgiftTak: ar === 2027 ? Math.round(8.07 * ibb) : PENSIONSAVGIFT_TAK,
     publicServiceMax: ar === 2027 ? Math.floor(1.42 * ibb * 0.01) : PUBLIC_SERVICE_MAX,
+    /** Rikssnittets kommunalskatt och den allmänna begravningsavgiften, i % */
+    kommunalskatt: ar === 2027 ? AR_2027.DEFAULT_KOMMUNALSKATT : DEFAULT_KOMMUNALSKATT,
+    begravning: ar === 2027 ? AR_2027.BEGRAVNINGSAVGIFT : BEGRAVNINGSAVGIFT,
   };
 }
 
@@ -220,9 +223,9 @@ export function calculateBegravningsavgift(taxableIncome: number, rate: number =
 export function calculateTakeHome(input: TaxInput): TaxResult {
   const monthlyGross = Math.max(0, input.monthlyGross);
   const grossAnnual = monthlyGross * 12;
-  const kommunalskattRate = input.kommunalskattRate ?? DEFAULT_KOMMUNALSKATT;
-  const kyrkoavgiftRate = input.kyrkoavgift ?? 0;
   const ar = input.year ?? 2026;
+  const kommunalskattRate = input.kommunalskattRate ?? arsBelopp(ar).kommunalskatt;
+  const kyrkoavgiftRate = input.kyrkoavgift ?? 0;
 
   // 1. Grundavdrag
   const grundavdrag = calculateGrundavdrag(grossAnnual, ar);
@@ -248,7 +251,7 @@ export function calculateTakeHome(input: TaxInput): TaxResult {
   const jobbskatteavdrag = jsaUtnyttjat;
 
   // 7. Begravningsavgift och public service-avgift : påverkas inte av skattereduktionerna
-  const begravningsavgift = calculateBegravningsavgift(taxableIncome, input.begravningsavgiftRate);
+  const begravningsavgift = calculateBegravningsavgift(taxableIncome, input.begravningsavgiftRate ?? arsBelopp(ar).begravning);
   const publicServiceAvgift = calculatePublicService(taxableIncome, ar);
 
   // 8. Kyrkoavgift

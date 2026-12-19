@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ALLA_KOMMUNER } from '../data/kommuner-2026';
+import { ALLA_KOMMUNER_2027 } from '../data/kommuner-2027';
 import {
   calculateGrundavdrag,
   calculateKommunalskatt,
@@ -247,6 +248,28 @@ describe('Beskattningsåret 2027', () => {
     expect(calculateStatligSkatt(660_300, 2027)).toBe(0);
     expect(calculateStatligSkatt(670_300, 2027)).toBe(2_000);
     expect(calculatePensionsavgift(1_000_000, 2027)).toBe(48_900); // 7 % av 8,07 × 86 600 = 48 920,34
+  });
+  // Skatteverkets öppna data, år 2027 (hämtad 2026-12-19) och SCB « Kommunalskatterna 2027 » (2026-12-14) :
+  // rikssnitt 32,40 %, begravningsavgift 0,293 % (Stockholm 0,08 %, Tranås 0,285 %), Österåker lägst 28,88, Dorotea högst 35,65.
+  it('alla 290 kommuner 2027, samma namn och ordning som 2026', () => {
+    expect(ALLA_KOMMUNER_2027.map((k) => k.name)).toEqual(ALLA_KOMMUNER.map((k) => k.name));
+    const sats = (n: string) => ALLA_KOMMUNER_2027.find((k) => k.name === n);
+    expect(sats('Stockholm')).toMatchObject({ rate: 30.5, begravning: 0.08 });
+    expect(sats('Malmö')?.rate).toBe(32.72);
+    expect(sats('Västerås')?.rate).toBe(31.99);
+    expect(sats('Örebro')?.rate).toBe(33.4);
+    expect(sats('Göteborg')?.rate).toBe(32.6);
+    expect(sats('Tranås')?.begravning).toBe(0.285);
+    expect(Math.min(...ALLA_KOMMUNER_2027.map((k) => k.rate))).toBe(28.88);
+    expect(Math.max(...ALLA_KOMMUNER_2027.map((k) => k.rate))).toBe(35.65);
+    expect(ALLA_KOMMUNER_2027.filter((k, i) => k.rate !== ALLA_KOMMUNER[i].rate)).toHaveLength(89);
+    expect(ALLA_KOMMUNER_2027.filter((k) => k.begravning !== 0.293)).toHaveLength(2);
+  });
+  it('2027 utan angiven sats : rikssnitt 32,40 % och begravningsavgift 0,293 %', () => {
+    const r = calculateTakeHome({ monthlyGross: 45_000, year: 2027 });
+    expect(r.kommunalskattRateUsed).toBe(32.4);
+    expect(r.begravningsavgift).toBe(Math.round(r.taxableIncome * 0.00293));
+    expect(calculateTakeHome({ monthlyGross: 45_000 }).kommunalskattRateUsed).toBe(32.38);
   });
   it('nettolön 2027 är minst lika hög som 2026 vid samma bruttolön', () => {
     for (const m of [25_000, 45_000, 60_000, 90_000]) {

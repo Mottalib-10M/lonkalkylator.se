@@ -3,9 +3,10 @@ import { useState, useId } from 'react';
 import InputField from '../ui/InputField';
 import ResultPanel from '../ui/ResultPanel';
 import BreakdownBar from '../ui/BreakdownBar';
-import { calculateTakeHome } from '../../lib/tax-engine-se';
+import { calculateTakeHome, arsBelopp } from '../../lib/tax-engine-se';
 import { DEFAULT_KOMMUNALSKATT } from '../../data/tax-2026';
-import { ALLA_KOMMUNER } from '../../data/kommuner-2026';
+import { ALLA_KOMMUNER as KOMMUNER_2026 } from '../../data/kommuner-2026';
+import { ALLA_KOMMUNER_2027 } from '../../data/kommuner-2027';
 
 interface Props {
   initialGross?: number;
@@ -22,8 +23,13 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
   const kommunId = useId();
   const [kyrkoavgift, setKyrkoavgift] = useState(0);
 
+  // Varje år har sina egna satser per kommun och sitt eget rikssnitt
+  const ALLA_KOMMUNER = year === 2027 ? ALLA_KOMMUNER_2027 : KOMMUNER_2026;
+  const rikssnitt = arsBelopp(year).kommunalskatt;
   const kommun = ALLA_KOMMUNER.find(k => k.name === selectedKommun);
-  const kommunalskattRate = kommun?.rate ?? DEFAULT_KOMMUNALSKATT;
+  const kommunalskattRate = kommun?.rate ?? rikssnitt;
+  const kommun2026 = KOMMUNER_2026.find(k => k.name === selectedKommun);
+  const sats2026 = kommun2026?.rate ?? DEFAULT_KOMMUNALSKATT;
 
   const result = calculateTakeHome({
     monthlyGross,
@@ -33,7 +39,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
     year,
   });
   const netto2026 = year === 2027
-    ? calculateTakeHome({ monthlyGross, kommunalskattRate, kyrkoavgift, begravningsavgiftRate: kommun?.begravning }).netMonthly
+    ? calculateTakeHome({ monthlyGross, kommunalskattRate: sats2026, kyrkoavgift, begravningsavgiftRate: kommun2026?.begravning }).netMonthly
     : 0;
   const skillnad = result.netMonthly - netto2026;
 
@@ -77,7 +83,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
               onChange={(e) => setSelectedKommun(e.target.value)}
               className="w-full appearance-none truncate rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 pl-4 pr-10 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors"
             >
-              <option value="">{en ? 'National average' : 'Rikssnitt'} ({formatDec(DEFAULT_KOMMUNALSKATT, 2, lang)}%)</option>
+              <option value="">{en ? 'National average' : 'Rikssnitt'} ({formatDec(rikssnitt, 2, lang)}%)</option>
               {ALLA_KOMMUNER.map(k => (
                 <option key={k.name} value={k.name}>
                   {k.name} ({formatDec(k.rate, 2, lang)}%)
@@ -115,7 +121,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
         {year === 2027 && (
           <p className="mt-4 rounded-xl border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
             Jämfört med 2026 : <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{Math.abs(skillnad).toLocaleString('sv-SE')} kr</strong> i nettolön per månad
-            ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatten är 2026 års sats tills SCB publicerar 2027 års satser.
+            ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatt {formatDec(kommunalskattRate, 2, lang)} % 2027 mot {formatDec(sats2026, 2, lang)} % 2026 (Skatteverket och SCB, december 2026).
           </p>
         )}
       </div>

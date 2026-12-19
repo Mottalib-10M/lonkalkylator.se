@@ -66,13 +66,17 @@ export const JSA_2026 = {
  * - Skiktgräns 660 300 kr : fastställd, SFS 2026:1919 (förordning utfärdad 2026-11-19, publicerad 2026-11-25).
  * - Budgetpropositionen för 2027 (prop. 2026/27:1, 2026-11-06) ändrar inte grundavdraget eller
  *   jobbskatteavdraget för personer under 66 år : samma regler i prisbasbelopp som 2026.
- * - Kommunalskatterna 2027 är inte publicerade (SCB, december 2026) : 2026 års satser används.
+ * - Kommunalskatterna 2027 : SCB, « Kommunalskatterna 2027 » (2026-12-14), vägt medelvärde 32,40 % ;
+ *   satserna per kommun finns i kommuner-2027.ts (Skatteverkets öppna data, år 2027).
+ * - Begravningsavgift 2027 : 0,293 % (Stockholm 0,08 %, Tranås 0,285 %), samma källor.
  */
 export const AR_2027 = {
   PRISBASBELOPP: 59_600,
   INKOMSTBASBELOPP: 86_600,
   SKIKTGRANS_STATLIG: 660_300,
   SKIKTGRANS_ARUPPSKATTNING: false,
+  DEFAULT_KOMMUNALSKATT: 32.40,
+  BEGRAVNINGSAVGIFT: 0.293,
 } as const;
 
 /** Skattereduktion för förvärvsinkomst : 0,75 % av inkomsten över 40 000 kr, högst 1 500 kr */

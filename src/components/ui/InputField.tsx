@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 interface Props {
   label: string;
@@ -23,6 +23,18 @@ export default function InputField({ label, value, onChange, prefix = 'kr', suff
   // Texte brut pendant la saisie. Sans lui, un champ vide vaut zéro, React le
   // réécrit, et le champ ne peut plus être effacé.
   const [texte, setTexte] = useState<string | null>(null);
+  // Au focus le texte est réécrit (« 45 000 » → « 45000 »), ce qui annule la sélection du navigateur : la frappe
+  // s'ajoutait à l'ancienne valeur (« 4500030000 »). On resélectionne tout après le rendu, et le relâchement du
+  // clic ne doit pas défaire cette sélection.
+  const champ = useRef<HTMLInputElement>(null);
+  const aSelectionner = useRef(false);
+  const gardeClic = useRef(false);
+  useLayoutEffect(() => {
+    if (aSelectionner.current) {
+      aSelectionner.current = false;
+      champ.current?.select();
+    }
+  });
 
   const affiche = texte !== null
     ? texte
@@ -42,6 +54,7 @@ export default function InputField({ label, value, onChange, prefix = 'kr', suff
           </span>
         )}
         <input
+          ref={champ}
           id={id}
           type="text"
           inputMode="decimal"
@@ -53,8 +66,18 @@ export default function InputField({ label, value, onChange, prefix = 'kr', suff
             const n = parseFloat(lang === 'en' ? brut.replace(/[\s\u00a0\u202f,]/g, '') : brut.replace(/[\s\u00a0\u202f]/g, '').replace(',', '.'));
             onChange(Number.isFinite(n) && n >= 0 ? (max !== undefined ? Math.min(n, max) : n) : 0);
           }}
-          onFocus={() => setTexte(value ? value.toLocaleString(loc, { maximumFractionDigits: decimaler, useGrouping: false }) : '')}
-          onBlur={() => setTexte(null)}
+          onFocus={() => {
+            setTexte(value ? value.toLocaleString(loc, { maximumFractionDigits: decimaler, useGrouping: false }) : '');
+            aSelectionner.current = true;
+            gardeClic.current = true;
+          }}
+          onMouseUp={(e) => {
+            if (gardeClic.current) {
+              gardeClic.current = false;
+              e.preventDefault();
+            }
+          }}
+          onBlur={() => { gardeClic.current = false; setTexte(null); }}
           className={`w-full rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 text-lg font-medium tabular-nums text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors ${prefix ? 'pl-10' : 'pl-4'} ${suffix ? 'pr-16' : 'pr-4'}`}
           aria-describedby={help ? `${id}-help` : undefined}
         />

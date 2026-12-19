@@ -46,8 +46,11 @@ export const headerSalaryLinks: Record<string, NavGroup> = {
       { href: '/lon/30000/', label: '30 000 kr/mån' },
       { href: '/lon/35000/', label: '35 000 kr/mån' },
       { href: '/lon/40000/', label: '40 000 kr/mån' },
+      { href: '/lon/45000/', label: '45 000 kr/mån' },
       { href: '/lon/50000/', label: '50 000 kr/mån' },
+      { href: '/lon/60000/', label: '60 000 kr/mån' },
       { href: '/lon/70000/', label: '70 000 kr/mån' },
+      { href: '/lon/80000/', label: '80 000 kr/mån' },
     ],
   },
 };
@@ -90,7 +93,7 @@ export const footerCalcLinks: Record<string, NavLink[]> = {
     { href: '/netto-till-brutto/', label: 'Netto till brutto' },
     { href: '/timlon-kalkylator/', label: 'Timlönkalkylator' },
     { href: '/kalkylatorer/', label: 'Alla kalkylatorer' },
-    { href: '/embed/', label: 'Widget' },
+    { href: '/widget/', label: 'Widget' },
   ],
 };
 
@@ -109,6 +112,8 @@ export const footerGuideLinks: Record<string, NavLink[]> = {
     { href: '/guides/skattesatser-2026/', label: 'Skattesatser 2026' },
     { href: '/guides/jobbskatteavdrag-forklarat/', label: 'Jobbskatteavdrag' },
     { href: '/guides/kommunalskatt-forklarat/', label: 'Kommunalskatt' },
+    { href: '/kommun/', label: 'Kommunalskatt per kommun' },
+    { href: '/ordlista/', label: 'Ordlista' },
     { href: '/guides/metodik/', label: 'Var metodik' },
     { href: '/guides/', label: 'Alla guider' },
     { href: '/nyheter/', label: 'Nyheter' },
