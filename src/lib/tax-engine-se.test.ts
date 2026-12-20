@@ -10,6 +10,7 @@ import {
   calculateBegravningsavgift,
   calculateTakeHome,
   calculateRequiredGross,
+  arsBelopp,
 } from './tax-engine-se';
 import { SKIKTGRANS_STATLIG, PENSIONSAVGIFT_TAK } from '../data/tax-2026';
 
@@ -282,5 +283,33 @@ describe('Beskattningsåret 2027', () => {
       return calculateTakeHome({ monthlyGross: 45_000, kommunalskattRate: k.rate, begravningsavgiftRate: k.begravning, year: 2027 }).netMonthly;
     };
     expect([netto('Stockholm'), netto('Göteborg'), netto('Stockholm')]).toEqual([35_848, 35_126, 35_848]);
+  });
+});
+
+/**
+ * Skatteverkets skattetabeller för månadslön, kolumn 1 (öppna data, hämtade 2026-12-20).
+ * SKV 433 avsnitt 7.1 och 7.3 : tabellen räknar på högsta beloppet i varje inkomstskikt och antar att
+ * begravningsavgift och avgift till trossamfund ingår i satsen med 1,16 procentenheter (jobbskatteavdraget
+ * räknas alltså på satsen minus 1,16). Med samma antaganden ger motorn tabellens belopp, på en krona när.
+ */
+describe('Skatteverkets skattetabeller för månadslön (kolumn 1)', () => {
+  const rader: Array<[ar: 2026 | 2027, tabell: number, lon: number, skatt: number]> = [
+    [2027, 31, 25000, 4339], [2027, 31, 30000, 5521], [2027, 31, 45000, 9424], [2027, 31, 60000, 14777], [2027, 31, 80000, 24977],
+    [2027, 33, 25000, 4615], [2027, 33, 30000, 5871], [2027, 33, 45000, 10023], [2027, 33, 60000, 15677], [2027, 33, 80000, 26277],
+    [2026, 30, 30000, 5352], [2026, 30, 80000, 24643], [2026, 33, 45000, 10052], [2026, 33, 60000, 15995],
+  ];
+  const motor = (ar: 2026 | 2027, tabell: number, lon: number, medKyrka: boolean) => {
+    const beg = arsBelopp(ar).begravning;
+    return calculateTakeHome({ monthlyGross: lon, year: ar, skipMarginal: true, ...(medKyrka ? { kommunalskattRate: tabell - 1.16, kyrkoavgift: 1.16 - beg } : { kommunalskattRate: tabell - beg }) }).totalSkatt / 12;
+  };
+  it.each(rader)('%i, tabell %i, %i kr : %i kr', (ar, tabell, lon, skatt) => {
+    expect(Math.abs(skatt - Math.floor(motor(ar, tabell, lon, true)))).toBeLessThanOrEqual(1);
+  });
+  it('utan kyrkoavgift är skatten lägre än tabellen : högst cirka 118 kr per månad (större jobbskatteavdrag)', () => {
+    for (const [ar, tabell, lon, skatt] of rader) {
+      const d = skatt - motor(ar, tabell, lon, false);
+      expect(d).toBeGreaterThan(60); expect(d).toBeLessThan(119);
+    }
+    expect(26277 - motor(2027, 33, 80000, false)).toBeCloseTo(117.7, 0);
   });
 });

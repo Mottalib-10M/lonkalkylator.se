@@ -192,6 +192,11 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
             ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatt {formatDec(kommunalskattRate, 2, lang)} % 2027 mot {formatDec(sats2026, 2, lang)} % 2026 (Skatteverket och SCB, december 2026).
           </p>
         )}
+        <p data-tabellnot className="mt-4 text-xs text-gray-500 dark:text-gray-400">
+          {en
+            ? 'Your employer’s withholding under the Swedish Tax Agency’s tax table can differ from the tax shown here. The table rounds the rate to a whole percent, uses the highest salary in each band (usually 200 kr) and assumes that 1.16 percentage points of the rate are burial and church fees, which gives a smaller earned income tax credit: up to about 120 kr more tax a month if you pay no church fee (Skatteverket, SKV 433). The difference is settled in your final tax.'
+            : 'Skatteavdraget enligt Skatteverkets skattetabell kan skilja sig från skatten här. Tabellen avrundar skattesatsen till hela procent, räknar på den högsta lönen i varje löneintervall (oftast 200 kr) och antar att 1,16 procentenheter av satsen är begravnings- och kyrkoavgift, vilket ger ett lägre jobbskatteavdrag: upp till cirka 120 kr mer skatt i månaden för den som inte betalar kyrkoavgift (Skatteverket, SKV 433). Skillnaden jämnas ut i slutskatten.'}
+        </p>
       </div>
     </div>
   );
