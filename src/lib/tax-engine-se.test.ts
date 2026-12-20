@@ -276,4 +276,11 @@ describe('Beskattningsåret 2027', () => {
       expect(calculateTakeHome({ monthlyGross: m, year: 2027 }).netMonthly).toBeGreaterThanOrEqual(calculateTakeHome({ monthlyGross: m }).netMonthly);
     }
   });
+  it('samma bruttolön 45 000 kr i två kommuner 2027 : Stockholm 35 848 kr, Göteborg 35 126 kr ; byte fram och tillbaka ger samma netto', () => {
+    const netto = (namn: string) => {
+      const k = ALLA_KOMMUNER_2027.find((x) => x.name === namn)!;
+      return calculateTakeHome({ monthlyGross: 45_000, kommunalskattRate: k.rate, begravningsavgiftRate: k.begravning, year: 2027 }).netMonthly;
+    };
+    expect([netto('Stockholm'), netto('Göteborg'), netto('Stockholm')]).toEqual([35_848, 35_126, 35_848]);
+  });
 });

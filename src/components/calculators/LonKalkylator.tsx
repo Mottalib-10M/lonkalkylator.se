@@ -1,5 +1,5 @@
-import { formatDec } from '@/lib/format';
-import { useState, useId } from 'react';
+import { formatDec, formatKr } from '@/lib/format';
+import { useState, useId, useEffect, useRef } from 'react';
 import InputField from '../ui/InputField';
 import ResultPanel from '../ui/ResultPanel';
 import BreakdownBar from '../ui/BreakdownBar';
@@ -14,14 +14,42 @@ interface Props {
   year?: 2026 | 2027;
   /** Page anglaise (/en/) : libellés et nombres en anglais */
   lang?: 'sv' | 'en';
+  /** Bruttolön och kommun följer med mellan /, /en/ och /lonekalkylator-2027/ (sessionsminne, aldrig adressen eller mätningen). */
+  reprise?: boolean;
 }
 
-export default function LonKalkylator({ initialGross = 35000, year = 2026, lang = 'sv' }: Props) {
+export default function LonKalkylator({ initialGross = 35000, year = 2026, lang = 'sv', reprise = false }: Props) {
   const en = lang === 'en';
   const [monthlyGross, setMonthlyGross] = useState(initialGross);
   const [selectedKommun, setSelectedKommun] = useState('');
   const kommunId = useId();
   const [kyrkoavgift, setKyrkoavgift] = useState(0);
+  const [jamforKommun, setJamforKommun] = useState('');
+  const jamforId = useId();
+
+  useEffect(() => {
+    if (!reprise) return;
+    try {
+      const k = sessionStorage.getItem('lk:kommun');
+      if (k && KOMMUNER_2026.some(x => x.name === k)) setSelectedKommun(k);
+      const b = Number(sessionStorage.getItem('lk:brutto'));
+      if (b > 0 && b <= 500000) setMonthlyGross(b);
+    } catch { /* inget sessionsminne : standardvärdena gäller */ }
+  }, []);
+  const minns = (nyckel: string, v: string) => { if (reprise) try { sessionStorage.setItem(nyckel, v); } catch { /* utan minne */ } };
+
+  // Mätning : en enda händelse per sida och session, först när besökaren själv väljer en kommun ; inga värden skickas.
+  const matt = useRef(false);
+  const mat = () => {
+    if (matt.current) return;
+    matt.current = true;
+    try {
+      const nyckel = `matning:kommunjamforelse:${window.location.pathname}`;
+      if (sessionStorage.getItem(nyckel)) return;
+      sessionStorage.setItem(nyckel, '1');
+    } catch { /* utan minne räcker ref:en */ }
+    (window as any).gtag?.('event', 'kommunjamforelse');
+  };
 
   // Varje år har sina egna satser per kommun och sitt eget rikssnitt
   const ALLA_KOMMUNER = year === 2027 ? ALLA_KOMMUNER_2027 : KOMMUNER_2026;
@@ -42,6 +70,11 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
     ? calculateTakeHome({ monthlyGross, kommunalskattRate: sats2026, kyrkoavgift, begravningsavgiftRate: kommun2026?.begravning }).netMonthly
     : 0;
   const skillnad = result.netMonthly - netto2026;
+  const jamfor = ALLA_KOMMUNER.find(k => k.name === jamforKommun);
+  const nettoJamfor = jamfor
+    ? calculateTakeHome({ monthlyGross, kommunalskattRate: jamfor.rate, kyrkoavgift, begravningsavgiftRate: jamfor.begravning, year }).netMonthly
+    : 0;
+  const skillnadKommun = nettoJamfor - result.netMonthly;
 
   // Andelar som summerar till bruttolönen : skattereduktionerna dras av där motorn räknar av dem
   // (pensionsavgiftens reduktion först mot statlig skatt, sedan mot kommunalskatten ; jobbskatteavdrag och
@@ -62,7 +95,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
         <InputField
           label={en ? 'Gross salary per month' : 'Bruttolön per månad'}
           value={monthlyGross}
-          onChange={setMonthlyGross}
+          onChange={(v) => { setMonthlyGross(v); minns('lk:brutto', String(v)); }}
           prefix={en ? '' : 'kr'}
           suffix={en ? 'SEK' : undefined}
           help={en ? 'Enter your monthly salary before tax' : 'Ange din bruttolön per månad före skatt'}
@@ -80,7 +113,7 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
             <select
               id={kommunId}
               value={selectedKommun}
-              onChange={(e) => setSelectedKommun(e.target.value)}
+              onChange={(e) => { setSelectedKommun(e.target.value); minns('lk:kommun', e.target.value); if (e.target.value) mat(); }}
               className="w-full appearance-none truncate rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 pl-4 pr-10 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors"
             >
               <option value="">{en ? 'National average' : 'Rikssnitt'} ({formatDec(rikssnitt, 2, lang)}%)</option>
@@ -93,8 +126,32 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
             <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </div>
           <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-            {en ? 'Choose your municipality for the right municipal tax rate' : 'Välj din kommun för korrekt kommunalskattesats'}
+            {en
+              ? `Choose your municipality for the right municipal tax rate. ${year} rates (municipality + region): Skatteverket, tax rates per municipality.`
+              : `Välj din kommun för korrekt kommunalskattesats. Satser för ${year} (kommun + region): Skatteverket, skattesatser per kommun.`}
           </p>
+        </div>
+
+        <div className="mb-4">
+          <label htmlFor={jamforId} className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            {en ? 'Compare with another municipality (optional)' : 'Jämför med en annan kommun (valfritt)'}
+          </label>
+          <div className="relative">
+            <select
+              id={jamforId}
+              value={jamforKommun}
+              onChange={(e) => { setJamforKommun(e.target.value); if (e.target.value) mat(); }}
+              className="w-full appearance-none truncate rounded-xl border border-gray-200 dark:border-gray-600 bg-white dark:bg-dark-surface py-3 pl-4 pr-10 text-gray-900 dark:text-white focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-colors"
+            >
+              <option value="">{en ? 'No comparison' : 'Ingen jämförelse'}</option>
+              {ALLA_KOMMUNER.map(k => (
+                <option key={k.name} value={k.name}>
+                  {k.name} ({formatDec(k.rate, 2, lang)}%)
+                </option>
+              ))}
+            </select>
+            <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500 dark:text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M5 7.5l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
         </div>
 
         <InputField
@@ -118,6 +175,17 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
 
       <div>
         <ResultPanel result={result} lang={lang} />
+        {jamfor && (
+          <p data-jamforelse aria-live="polite" className="mt-4 rounded-xl border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
+            {en ? (
+              <>Same gross salary in {jamfor.name} ({formatDec(jamfor.rate, 2, lang)}%): <strong className="tabular-nums">{formatKr(nettoJamfor, lang)}</strong> net per month, <strong className="tabular-nums">{skillnadKommun >= 0 ? '+' : '−'}{formatKr(Math.abs(skillnadKommun), lang)}</strong> compared
+              with {kommun ? kommun.name : 'the national average'} ({formatDec(kommunalskattRate, 2, lang)}%). Same church fee and same year ({year}); the gap comes from the municipal tax rate and, in Stockholm and Tranås, the burial fee.</>
+            ) : (
+              <>Samma bruttolön i {jamfor.name} ({formatDec(jamfor.rate, 2, lang)} %): <strong className="tabular-nums">{formatKr(nettoJamfor, lang)}</strong> netto per månad, <strong className="tabular-nums">{skillnadKommun >= 0 ? '+' : '−'}{formatKr(Math.abs(skillnadKommun), lang)}</strong> jämfört
+              med {kommun ? kommun.name : 'rikssnittet'} ({formatDec(kommunalskattRate, 2, lang)} %). Samma kyrkoavgift och samma år ({year}); skillnaden beror på kommunalskatten och, i Stockholm och Tranås, på begravningsavgiften.</>
+            )}
+          </p>
+        )}
         {year === 2027 && (
           <p className="mt-4 rounded-xl border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
             Jämfört med 2026 : <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{Math.abs(skillnad).toLocaleString('sv-SE')} kr</strong> i nettolön per månad

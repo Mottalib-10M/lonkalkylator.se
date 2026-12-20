@@ -4,6 +4,12 @@ import { calculateTakeHome } from '../../lib/tax-engine-se';
 const EX_ROWS = [25000, 30000, 35000, 40000, 50000].map((m) => ({ m, r: calculateTakeHome({ monthlyGross: m }) }));
 const sek = (x: number) => Math.round(x).toLocaleString('en-US') + ' SEK';
 import LonKalkylator from '../../components/calculators/LonKalkylator';
+import { ALLA_KOMMUNER } from '../../data/kommuner-2026';
+// Same gross salary (SEK 45,000 a month), two municipalities, 2026 rates from the Skatteverket table
+const TWO = [['Stockholm', 'Stockholm'], ['Göteborg', 'Gothenburg (Göteborg)']].map(([name, label]) => {
+  const k = ALLA_KOMMUNER.find((x) => x.name === name)!;
+  return { ...k, label, net: calculateTakeHome({ monthlyGross: 45000, kommunalskattRate: k.rate, begravningsavgiftRate: k.begravning }).netMonthly };
+});
 
 const faqs = [
   {
@@ -42,7 +48,7 @@ import OfficiellaKallor from '../../components/OfficiellaKallor.astro';
   lang="en"
 >
   <div data-sim slot="bandeau">
-    <LonKalkylator client:idle lang="en" />
+    <LonKalkylator client:idle lang="en" reprise />
   </div>
 
   <div slot="content" class="prose prose-lg dark:prose-invert max-w-none mt-12">
@@ -73,6 +79,18 @@ import OfficiellaKallor from '../../components/OfficiellaKallor.astro';
             ))}
           </tbody>
     </table>
+
+    <h3>Same Gross Salary, Two Municipalities (2026)</h3>
+    <p>A gross salary of {sek(45000)} a month ({sek(540000)} a year), no church fee, 2026 tax year, with each municipality's rate from the Skatteverket table. The basic allowance, the earned income tax credit and state tax are the same everywhere in Sweden, so the whole gap comes from the municipal rate (municipality plus region) and the burial fee, which Stockholm sets itself. Pick two municipalities in the calculator above to run the same comparison on your own salary.</p>
+    <table>
+      <thead><tr><th>Municipality</th><th>Municipal tax 2026</th><th>Burial fee</th><th>Net per month</th><th>Net per year</th></tr></thead>
+      <tbody>
+        {TWO.map((k) => (
+          <tr><td>{k.label}</td><td>{k.rate.toFixed(2)}%</td><td>{k.begravning}%</td><td>{sek(k.net)}</td><td>{sek(calculateTakeHome({ monthlyGross: 45000, kommunalskattRate: k.rate, begravningsavgiftRate: k.begravning }).netAnnual)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p>The difference is {sek(Math.abs(TWO[0].net - TWO[1].net))} a month in favour of {TWO[0].net > TWO[1].net ? TWO[0].label : TWO[1].label}.</p>
 
     <h3>Employer Costs</h3>
     <p>Your employer pays social security contributions (arbetsgivaravgifter) of 31.42% on top of your gross salary. These are not visible on your payslip but represent a significant additional cost.</p>
