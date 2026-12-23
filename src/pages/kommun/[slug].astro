@@ -53,7 +53,7 @@ import SkattKontext from '../../components/SkattKontext.astro';
   faqs={faqs}
 >
   <div data-sim slot="bandeau">
-    <LonKalkylator client:idle initialGross={35000} />
+    <LonKalkylator client:idle initialGross={35000} initialKommun={kommun.name} />
   </div>
 
   {/* §6.4 : ce bloc ne varie que par le nom et le taux, que le contrôle

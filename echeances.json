@@ -1,26 +1,8 @@
 [
   {
     "page": "/lonekalkylator-2027/",
-    "chiffre": "Brytpunkt 2027 et Belopp och procent 2027",
-    "source": "Skatteverket, Belopp och procent inkomstår 2027",
-    "relireLe": "2026-12-17"
-  },
-  {
-    "page": "/lonekalkylator-2027/",
-    "chiffre": "Jobbskatteavdrag 2027 après le vote du budget (prop. 2026/27:1)",
-    "source": "Riksdagen, SFS modifiant IL 67 kap.",
-    "relireLe": "2026-12-21"
-  },
-  {
-    "page": "/",
-    "chiffre": "Bloc « Lön efter skatt 2027 » : vote du budget",
-    "source": "Riksdagen",
-    "relireLe": "2026-12-14"
-  },
-  {
-    "page": "/en/",
-    "chiffre": "Bloc « Swedish net salary in 2027 » : vote du budget",
-    "source": "Riksdagen",
-    "relireLe": "2026-12-14"
+    "chiffre": "Jobbskatteavdrag 2027 : âge exact du relèvement pour les seniors (budget adopté le 2026-12-09, bet. 2026/27:FiU1 lu le 2026-12-23 ; texte SFS non encore lu)",
+    "source": "Riksdagen, SFS modifiant IL 67 kap. ; Skatteverket",
+    "relireLe": "2027-01-10"
   }
 ]

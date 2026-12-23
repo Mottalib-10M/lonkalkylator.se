@@ -16,12 +16,14 @@ interface Props {
   lang?: 'sv' | 'en';
   /** Bruttolön och kommun följer med mellan /, /en/ och /lonekalkylator-2027/ (sessionsminne, aldrig adressen eller mätningen). */
   reprise?: boolean;
+  /** Kommunsidor (/kommun/<ort>/) : kommunen är förvald, så att nettolönen är ortens och inte rikssnittets. */
+  initialKommun?: string;
 }
 
-export default function LonKalkylator({ initialGross = 35000, year = 2026, lang = 'sv', reprise = false }: Props) {
+export default function LonKalkylator({ initialGross = 35000, year = 2026, lang = 'sv', reprise = false, initialKommun = '' }: Props) {
   const en = lang === 'en';
   const [monthlyGross, setMonthlyGross] = useState(initialGross);
-  const [selectedKommun, setSelectedKommun] = useState('');
+  const [selectedKommun, setSelectedKommun] = useState(initialKommun);
   const kommunId = useId();
   const [kyrkoavgift, setKyrkoavgift] = useState(0);
   const [jamforKommun, setJamforKommun] = useState('');

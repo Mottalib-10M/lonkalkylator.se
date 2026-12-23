@@ -8,10 +8,11 @@ const kr = (n: number) => n.toLocaleString('sv-SE') + ' kr';
 const pct = (n: number) => n.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 const b26 = arsBelopp(2026);
 const b27 = arsBelopp(2027);
-const brytpunkt = (ar: 2026 | 2027) => {
-  // Lägsta årsinkomst där beskattningsbar inkomst överstiger skiktgränsen (grundavdraget är 0,293 PBB där)
-  return arsBelopp(ar).skiktgrans + calculateGrundavdrag(1_000_000, ar);
-};
+// Brytpunkt = skiktgräns + lägsta grundavdrag. Används inte av skattemotorn (den räknar på skiktgränsen), bara i tabellen.
+// 2027 : Skatteverkets publicerade belopp (Belopp och procent inkomstår 2027, läst 23 december 2026).
+const BRYTPUNKT_2026 = arsBelopp(2026).skiktgrans + calculateGrundavdrag(1_000_000, 2026);
+const BRYTPUNKT_2027 = 678_000;
+const BRYTPUNKT_2027_67 = 778_800;
 const loner = [25_000, 35_000, 45_000, 55_000, 65_000, 80_000];
 const rader = loner.map((m) => {
   const a = calculateTakeHome({ monthlyGross: m }).netMonthly;
@@ -73,7 +74,7 @@ const faqs = [
       Grundavdraget, jobbskatteavdraget och pensionsavgiftens tak räknas fram ur dem. Skiktgränsen för statlig skatt
       är fastställd (SFS 2026:1919). Kommunernas skattesatser för 2027 är publicerade (Skatteverket 7 december 2026, SCB 14 december 2026)
       och används för alla 290 kommuner ; den totala kommunala skattesatsen ändras i 89 kommuner (lägre i 65, högre i 24).
-      Brytpunkten 2027 är räknad ur skiktgränsen och lägsta grundavdraget, tills Skatteverket publicerar beloppet.
+      Brytpunkten 2027 är Skatteverkets publicerade belopp (Belopp och procent inkomstår 2027).
     </p>
     <div class="overflow-x-auto">
       <table>
@@ -84,7 +85,8 @@ const faqs = [
           <tr><td>Lägsta grundavdrag</td><td>{kr(calculateGrundavdrag(1_000_000))}</td><td>{kr(calculateGrundavdrag(1_000_000, 2027))}</td><td>Följer av prisbasbeloppet (inkomstskattelagen)</td></tr>
           <tr><td>Högsta grundavdrag</td><td>{kr(calculateGrundavdrag(170_000))}</td><td>{kr(calculateGrundavdrag(170_000, 2027))}</td><td>Följer av prisbasbeloppet (inkomstskattelagen)</td></tr>
           <tr><td>Skiktgräns, statlig skatt</td><td>{kr(b26.skiktgrans)}</td><td>{kr(b27.skiktgrans)}</td><td>Fastställd, SFS 2026:1919 (25 november 2026)</td></tr>
-          <tr><td>Brytpunkt, född 1960 eller senare</td><td>{kr(brytpunkt(2026))}</td><td>{kr(brytpunkt(2027))} (beräknad)</td><td>Beräknad här ; Skatteverkets belopp ej publicerat (kontrollerat 20 december 2026)</td></tr>
+          <tr><td>Brytpunkt, född 1960 eller senare</td><td>{kr(BRYTPUNKT_2026)}</td><td>{kr(BRYTPUNKT_2027)}</td><td>Publicerad, Skatteverket, Belopp och procent inkomstår 2027 (läst 23 december 2026)</td></tr>
+          <tr><td>Brytpunkt 2027, fyllt 67 år vid inkomstårets ingång</td><td></td><td>{kr(BRYTPUNKT_2027_67)}</td><td>Publicerad, Skatteverket, Belopp och procent inkomstår 2027</td></tr>
           <tr><td>Tak för allmän pensionsavgift</td><td>{kr(b26.pensionsavgiftTak)}</td><td>{kr(b27.pensionsavgiftTak)}</td><td>Följer av inkomstbasbeloppet</td></tr>
           <tr><td>Statlig skattesats</td><td>20 %</td><td>20 %</td><td>Gällande lag (inkomstskattelagen)</td></tr>
           <tr><td>Genomsnittlig kommunalskatt</td><td>{pct(b26.kommunalskatt)} %</td><td>{pct(b27.kommunalskatt)} %</td><td>Publicerad, SCB 14 december 2026</td></tr>
@@ -133,10 +135,10 @@ const faqs = [
       <a href="/ordlista/">ordlistan</a> för begrepp som grundavdrag, skiktgräns och brytpunkt.
     </p>
 
-    <h2>Vad som återstår att publicera</h2>
+    <h2>Publicerat och beslutat i december 2026</h2>
     <ul>
-      <li><strong>Brytpunkten 2027</strong> : här beräknad till {kr(brytpunkt(2027))} (skiktgränsen {kr(b27.skiktgrans)} plus lägsta grundavdraget). Skatteverket publicerar beloppet i « Belopp och procent, inkomstår 2027 » ; sidan uppdateras då.</li>
-      <li><strong>Budgetpropositionen för 2027</strong> lämnades den 6 november 2026 av övergångsregeringen. Den innehåller ingen ny förstärkning av jobbskatteavdraget för personer som inte fyllt 66 år vid årets ingång ; riksdagen röstar om budgeten i december.</li>
+      <li><strong>Brytpunkten 2027</strong> är publicerad : {kr(BRYTPUNKT_2027)} för den som inte fyllt 67 år vid inkomstårets ingång och {kr(BRYTPUNKT_2027_67)} för den som fyllt 67 år (<a href="https://www.skatteverket.se/privat/skatter/beloppochprocent/2027" rel="noopener">Skatteverket, Belopp och procent inkomstår 2027</a>).</li>
+      <li><strong>Budgetpropositionen för 2027</strong> lämnades den 6 november 2026 av övergångsregeringen. Den innehåller ingen ny förstärkning av jobbskatteavdraget för personer som inte fyllt 66 år vid årets ingång  ; riksdagen antog budgetens ramar den 9 december 2026 (<a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/betankande/statens-budget-2027-rambeslutet_he01fiu1/" rel="noopener">betänkande 2026/27:FiU1</a>), med höjd åldersgräns för jobbskatteavdraget för seniorer från den 1 januari 2027.</li>
     </ul>
 
     <h2>Källor</h2>
