@@ -26,6 +26,9 @@ import {
 
 export type Beskattningsar = 2026 | 2027;
 
+/** Beskattningsår vid en given tidpunkt : 2027 från den 1 januari 2027 kl. 00.00 svensk tid (klockan skickas in : testbart). */
+export const beskattningsarVid = (nu: number): Beskattningsar => (nu >= Date.parse('2027-01-01T00:00:00+01:00') ? 2027 : 2026);
+
 /** Belopp som beror på beskattningsåret (2027 : se AR_2027). */
 export function arsBelopp(ar: Beskattningsar = 2026) {
   const pbb = ar === 2027 ? AR_2027.PRISBASBELOPP : PRISBASBELOPP;
@@ -308,6 +311,7 @@ export function calculateRequiredGross(
   kommunalskattRate?: number,
   kyrkoavgift?: number,
   begravningsavgiftRate?: number,
+  year?: Beskattningsar,
 ): number {
   if (targetNetMonthly <= 0) return 0;
 
@@ -315,14 +319,14 @@ export function calculateRequiredGross(
   let high = targetNetMonthly * 2.5;
 
   // Utöka övre gräns om det behövs
-  while (calculateTakeHome({ monthlyGross: high, kommunalskattRate, kyrkoavgift, begravningsavgiftRate }).netMonthly < targetNetMonthly) {
+  while (calculateTakeHome({ monthlyGross: high, kommunalskattRate, kyrkoavgift, begravningsavgiftRate, year }).netMonthly < targetNetMonthly) {
     high *= 2;
   }
 
   // Binär sökning
   for (let i = 0; i < 100; i++) {
     const mid = Math.round((low + high) / 2);
-    const result = calculateTakeHome({ monthlyGross: mid, kommunalskattRate, kyrkoavgift, begravningsavgiftRate });
+    const result = calculateTakeHome({ monthlyGross: mid, kommunalskattRate, kyrkoavgift, begravningsavgiftRate, year });
 
     if (Math.abs(result.netMonthly - targetNetMonthly) <= 1) {
       return mid;

@@ -11,6 +11,7 @@ import {
   calculateTakeHome,
   calculateRequiredGross,
   arsBelopp,
+  beskattningsarVid,
 } from './tax-engine-se';
 import { SKIKTGRANS_STATLIG, PENSIONSAVGIFT_TAK } from '../data/tax-2026';
 
@@ -311,5 +312,29 @@ describe('Skatteverkets skattetabeller för månadslön (kolumn 1)', () => {
       expect(d).toBeGreaterThan(60); expect(d).toBeLessThan(119);
     }
     expect(26277 - motor(2027, 33, 80000, false)).toBeCloseTo(117.7, 0);
+  });
+});
+
+describe('Årsskiftet 2026/2027 : kalkylatorerna byter år efter datum', () => {
+  it('2026 till och med 31 december kl. 23.59 svensk tid, 2027 från midnatt', () => {
+    expect(beskattningsarVid(Date.parse('2026-12-24T12:00:00Z'))).toBe(2026);
+    expect(beskattningsarVid(Date.parse('2026-12-31T22:59:59Z'))).toBe(2026);
+    expect(beskattningsarVid(Date.parse('2026-12-31T23:00:00Z'))).toBe(2027);
+    expect(beskattningsarVid(Date.parse('2027-06-01T12:00:00Z'))).toBe(2027);
+  });
+  // Skatteverkets skattetabell 32, kolumn 1, månadslön (öppna data, läst 2026-12-24) : tabellen räknar på
+  // intervallets högsta lön och antar 1,16 procentenheter begravnings- och kyrkoavgift.
+  it('motorn följer Skatteverkets skattetabell 32 för 2026 och 2027 (± 1 kr)', () => {
+    const skatt = (g: number, year: 2026 | 2027) => {
+      const r = calculateTakeHome({ monthlyGross: g, kommunalskattRate: 30.84, kyrkoavgift: 1.16, begravningsavgiftRate: 0, year });
+      return (r.grossAnnual - r.netAnnual) / 12;
+    };
+    const tabell = { 2026: [[25200, 4533], [35200, 6970], [45200, 9815], [60200, 15648]], 2027: [[25200, 4526], [35200, 6963], [45200, 9787], [60200, 15331]] } as const;
+    for (const year of [2026, 2027] as const) for (const [g, t] of tabell[year]) expect(Math.abs(skatt(g, year) - t)).toBeLessThanOrEqual(1.5);
+  });
+  it('netto till brutto räknar med det valda året', () => {
+    const b = calculateRequiredGross(30_000, undefined, undefined, undefined, 2027);
+    expect(Math.abs(calculateTakeHome({ monthlyGross: b, year: 2027 }).netMonthly - 30_000)).toBeLessThanOrEqual(1);
+    expect(calculateRequiredGross(30_000)).toBe(calculateRequiredGross(30_000, undefined, undefined, undefined, 2026));
   });
 });

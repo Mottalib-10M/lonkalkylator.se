@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import InputField from '../ui/InputField';
-import { calculateTakeHome, calculateStatligSkatt, calculateGrundavdrag } from '../../lib/tax-engine-se';
-import { SKIKTGRANS_STATLIG } from '../../data/tax-2026';
+import { calculateTakeHome, calculateStatligSkatt, calculateGrundavdrag, arsBelopp } from '../../lib/tax-engine-se';
+import { useBeskattningsar } from '../../lib/use-beskattningsar';
 import { formatKr, formatPercent } from '../../lib/format';
 import ResultatCollant from '../ui/ResultatCollant';
 
 export default function StatligSkattKalkylator() {
   const [monthlyGross, setMonthlyGross] = useState(55000);
 
-  const result = calculateTakeHome({ monthlyGross });
-  const grundavdrag = calculateGrundavdrag(monthlyGross * 12);
+  const year = useBeskattningsar(); // 2027 från den 1 januari 2027
+  const SKIKTGRANS_STATLIG = arsBelopp(year).skiktgrans;
+  const result = calculateTakeHome({ monthlyGross, year });
+  const grundavdrag = calculateGrundavdrag(monthlyGross * 12, year);
   const taxableIncome = Math.max(0, monthlyGross * 12 - grundavdrag);
-  const statligSkatt = calculateStatligSkatt(taxableIncome);
+  const statligSkatt = calculateStatligSkatt(taxableIncome, year);
   const overThreshold = taxableIncome > SKIKTGRANS_STATLIG;
   const amountOver = overThreshold ? taxableIncome - SKIKTGRANS_STATLIG : 0;
 
@@ -30,7 +32,7 @@ export default function StatligSkattKalkylator() {
         />
 
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface p-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Statlig inkomstskatt 2026</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Statlig inkomstskatt {year}</h3>
 
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
@@ -47,7 +49,7 @@ export default function StatligSkattKalkylator() {
             </div>
             <hr className="border-gray-100 dark:border-gray-700" />
             <div className="flex justify-between text-sm">
-              <span className="text-gray-600 dark:text-gray-400">Skiktgräns 2026</span>
+              <span className="text-gray-600 dark:text-gray-400">Skiktgräns {year}</span>
               <span className="font-medium text-gray-900 dark:text-white tabular-nums">{formatKr(SKIKTGRANS_STATLIG)}</span>
             </div>
 

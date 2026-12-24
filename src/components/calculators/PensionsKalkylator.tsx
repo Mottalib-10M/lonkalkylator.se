@@ -1,8 +1,9 @@
 import { formatDec } from '@/lib/format';
 import { useState } from 'react';
 import InputField from '../ui/InputField';
-import { calculatePensionsavgift, calculateTakeHome } from '../../lib/tax-engine-se';
-import { PENSIONSAVGIFT_SATS, PENSIONSAVGIFT_TAK } from '../../data/tax-2026';
+import { calculatePensionsavgift, calculateTakeHome, arsBelopp } from '../../lib/tax-engine-se';
+import { PENSIONSAVGIFT_SATS } from '../../data/tax-2026';
+import { useBeskattningsar } from '../../lib/use-beskattningsar';
 import { formatKr, formatPercent } from '../../lib/format';
 import ResultatCollant from '../ui/ResultatCollant';
 
@@ -10,8 +11,10 @@ export default function PensionsKalkylator() {
   const [monthlyGross, setMonthlyGross] = useState(40000);
 
   const grossAnnual = monthlyGross * 12;
-  const pensionsavgift = calculatePensionsavgift(grossAnnual);
-  const result = calculateTakeHome({ monthlyGross });
+  const year = useBeskattningsar(); // 2027 från den 1 januari 2027
+  const PENSIONSAVGIFT_TAK = arsBelopp(year).pensionsavgiftTak;
+  const pensionsavgift = calculatePensionsavgift(grossAnnual, year);
+  const result = calculateTakeHome({ monthlyGross, year });
   const overCap = grossAnnual > PENSIONSAVGIFT_TAK;
 
   // Tjänstepension (schablonberäkning, arbetsgivaren betalar ca 4,5% ITP1 / 30% ITP2)
@@ -33,7 +36,7 @@ export default function PensionsKalkylator() {
         />
 
         <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-surface p-6 space-y-4">
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Pensionsberäkning 2026</h3>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Pensionsberäkning {year}</h3>
 
           <div className="space-y-3">
             <div className="flex justify-between text-sm">

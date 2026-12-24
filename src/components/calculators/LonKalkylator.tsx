@@ -4,13 +4,14 @@ import InputField from '../ui/InputField';
 import ResultPanel from '../ui/ResultPanel';
 import BreakdownBar from '../ui/BreakdownBar';
 import { calculateTakeHome, arsBelopp } from '../../lib/tax-engine-se';
+import { useBeskattningsar } from '../../lib/use-beskattningsar';
 import { DEFAULT_KOMMUNALSKATT } from '../../data/tax-2026';
 import { ALLA_KOMMUNER as KOMMUNER_2026 } from '../../data/kommuner-2026';
 import { ALLA_KOMMUNER_2027 } from '../../data/kommuner-2027';
 
 interface Props {
   initialGross?: number;
-  /** Beskattningsår : 2027 visar även skillnaden mot 2026 */
+  /** Beskattningsår : 2027 visar även skillnaden mot 2026. Utan värde : årets regler enligt besökarens datum. */
   year?: 2026 | 2027;
   /** Page anglaise (/en/) : libellés et nombres en anglais */
   lang?: 'sv' | 'en';
@@ -20,8 +21,10 @@ interface Props {
   initialKommun?: string;
 }
 
-export default function LonKalkylator({ initialGross = 35000, year = 2026, lang = 'sv', reprise = false, initialKommun = '' }: Props) {
+export default function LonKalkylator({ initialGross = 35000, year: valtAr, lang = 'sv', reprise = false, initialKommun = '' }: Props) {
   const en = lang === 'en';
+  const arNu = useBeskattningsar();
+  const year = valtAr ?? arNu;
   const [monthlyGross, setMonthlyGross] = useState(initialGross);
   const [selectedKommun, setSelectedKommun] = useState(initialKommun);
   const kommunId = useId();
@@ -190,8 +193,13 @@ export default function LonKalkylator({ initialGross = 35000, year = 2026, lang 
         )}
         {year === 2027 && (
           <p className="mt-4 rounded-xl border border-gray-200 dark:border-gray-600 p-4 text-sm text-gray-700 dark:text-gray-300">
-            Jämfört med 2026 : <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{Math.abs(skillnad).toLocaleString('sv-SE')} kr</strong> i nettolön per månad
-            ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatt {formatDec(kommunalskattRate, 2, lang)} % 2027 mot {formatDec(sats2026, 2, lang)} % 2026 (Skatteverket och SCB, december 2026).
+            {en ? (
+              <>Calculated with the 2027 rules. Compared with 2026: <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{formatKr(Math.abs(skillnad), lang)}</strong> in net salary per month
+              ({formatKr(netto2026, lang)} in 2026). Municipal tax {formatDec(kommunalskattRate, 2, lang)}% in 2027 against {formatDec(sats2026, 2, lang)}% in 2026 (Skatteverket and SCB, December 2026).</>
+            ) : (
+              <>Jämfört med 2026 : <strong className="tabular-nums">{skillnad >= 0 ? '+' : '−'}{Math.abs(skillnad).toLocaleString('sv-SE')} kr</strong> i nettolön per månad
+              ({netto2026.toLocaleString('sv-SE')} kr 2026). Kommunalskatt {formatDec(kommunalskattRate, 2, lang)} % 2027 mot {formatDec(sats2026, 2, lang)} % 2026 (Skatteverket och SCB, december 2026).</>
+            )}
           </p>
         )}
         <p data-tabellnot className="mt-4 text-xs text-gray-500 dark:text-gray-400">

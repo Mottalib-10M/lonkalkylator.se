@@ -4,8 +4,10 @@ import InputField from '../ui/InputField';
 import ResultPanel from '../ui/ResultPanel';
 import ResultatCollant from '../ui/ResultatCollant';
 import { calculateRequiredGross, calculateTakeHome } from '../../lib/tax-engine-se';
-import { DEFAULT_KOMMUNALSKATT } from '../../data/tax-2026';
-import { ALLA_KOMMUNER } from '../../data/kommuner-2026';
+import { arsBelopp } from '../../lib/tax-engine-se';
+import { ALLA_KOMMUNER as KOMMUNER_2026 } from '../../data/kommuner-2026';
+import { ALLA_KOMMUNER_2027 } from '../../data/kommuner-2027';
+import { useBeskattningsar } from '../../lib/use-beskattningsar';
 import { formatKr } from '../../lib/format';
 
 export default function NettoTillBruttoKalkylator() {
@@ -13,11 +15,15 @@ export default function NettoTillBruttoKalkylator() {
   const [selectedKommun, setSelectedKommun] = useState('');
   const kommunId = useId();
 
+  // Årets regler och satser enligt besökarens datum (2027 från den 1 januari 2027)
+  const year = useBeskattningsar();
+  const ALLA_KOMMUNER = year === 2027 ? ALLA_KOMMUNER_2027 : KOMMUNER_2026;
+  const DEFAULT_KOMMUNALSKATT = arsBelopp(year).kommunalskatt;
   const kommun = ALLA_KOMMUNER.find(k => k.name === selectedKommun);
   const kommunalskattRate = kommun?.rate ?? DEFAULT_KOMMUNALSKATT;
 
-  const requiredGross = calculateRequiredGross(targetNet, kommunalskattRate, undefined, kommun?.begravning);
-  const result = calculateTakeHome({ monthlyGross: requiredGross, kommunalskattRate, begravningsavgiftRate: kommun?.begravning });
+  const requiredGross = calculateRequiredGross(targetNet, kommunalskattRate, undefined, kommun?.begravning, year);
+  const result = calculateTakeHome({ monthlyGross: requiredGross, kommunalskattRate, begravningsavgiftRate: kommun?.begravning, year });
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">

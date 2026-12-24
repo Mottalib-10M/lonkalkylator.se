@@ -3,8 +3,10 @@ import { useState, useId } from 'react';
 import InputField from '../ui/InputField';
 import ResultPanel from '../ui/ResultPanel';
 import { calculateTakeHome } from '../../lib/tax-engine-se';
-import { DEFAULT_KOMMUNALSKATT } from '../../data/tax-2026';
-import { ALLA_KOMMUNER } from '../../data/kommuner-2026';
+import { arsBelopp } from '../../lib/tax-engine-se';
+import { ALLA_KOMMUNER as KOMMUNER_2026 } from '../../data/kommuner-2026';
+import { ALLA_KOMMUNER_2027 } from '../../data/kommuner-2027';
+import { useBeskattningsar } from '../../lib/use-beskattningsar';
 import { formatKr } from '../../lib/format';
 
 export default function TimlonKalkylator() {
@@ -13,6 +15,10 @@ export default function TimlonKalkylator() {
   const [selectedKommun, setSelectedKommun] = useState('');
   const kommunId = useId();
 
+  // Årets regler och satser enligt besökarens datum (2027 från den 1 januari 2027)
+  const year = useBeskattningsar();
+  const ALLA_KOMMUNER = year === 2027 ? ALLA_KOMMUNER_2027 : KOMMUNER_2026;
+  const DEFAULT_KOMMUNALSKATT = arsBelopp(year).kommunalskatt;
   const kommun = ALLA_KOMMUNER.find(k => k.name === selectedKommun);
   const kommunalskattRate = kommun?.rate ?? DEFAULT_KOMMUNALSKATT;
 
@@ -20,7 +26,7 @@ export default function TimlonKalkylator() {
   const hoursPerMonth = (hoursPerWeek * 52) / 12;
   const monthlyGross = Math.round(hourlyRate * hoursPerMonth);
 
-  const result = calculateTakeHome({ monthlyGross, kommunalskattRate, begravningsavgiftRate: kommun?.begravning });
+  const result = calculateTakeHome({ monthlyGross, kommunalskattRate, begravningsavgiftRate: kommun?.begravning, year });
 
   // Nettotimlön
   const netHourlyRate = result.netAnnual > 0 ? Math.round((result.netAnnual / 52 / hoursPerWeek) * 100) / 100 : 0;
